@@ -1476,38 +1476,6 @@ select:focus-visible {
   font-weight: 750;
 }
 
-.public-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 18px 0;
-  padding: 13px 16px;
-  color: #705934;
-  background: #f2eadc;
-  border: 1px solid #e8dcc5;
-  border-radius: 6px;
-}
-
-.notice-mark {
-  width: 19px;
-  height: 19px;
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  color: #fff;
-  background: #af8750;
-  border-radius: 50%;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.public-notice p {
-  margin: 0;
-  font-size: 10px;
-  line-height: 1.7;
-}
-
 .public-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1934,15 +1902,6 @@ select:focus-visible {
     min-height: 29px;
     padding: 0 8px;
     font-size: 8px;
-  }
-
-  .public-notice {
-    gap: 9px;
-    padding: 11px;
-  }
-
-  .public-notice p {
-    font-size: 9px;
   }
 
   .public-metrics {
@@ -2796,16 +2755,6 @@ select:focus-visible {
   .fleet-map-panel {
     height: 205px;
     margin-top: 15px;
-  }
-
-  .public-notice {
-    margin: 10px 0;
-    padding: 10px;
-    border-radius: 9px;
-  }
-
-  .public-notice p {
-    font-size: 9px;
   }
 
   .public-metrics {
@@ -3894,17 +3843,6 @@ select:focus-visible {
   content: "";
   background: #f3f6fb;
   transform: translateX(-50%);
-}
-
-.public-rest .public-notice {
-  background: #fff;
-  border-color: #e1e8f1;
-  border-radius: 9px;
-}
-
-.public-rest .public-notice p {
-  color: #66778d;
-  font-size: 11px;
 }
 
 .public-rest .public-metrics {

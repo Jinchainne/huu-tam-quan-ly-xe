@@ -212,13 +212,6 @@ export async function PublicFleetData() {
       <>
         <DashboardPreview data={null} />
         <div className="public-rest">
-          <section className="public-notice" role="note">
-            <span className="notice-mark" aria-hidden="true">i</span>
-            <p>
-              Trang xem công khai, không cần đăng nhập. Tên tài xế, lịch sử bàn giao
-              và chi phí hiển thị cho bất kỳ ai có liên kết.
-            </p>
-          </section>
           <div className="public-error" role="alert">
             <strong>Chưa kết nối dữ liệu</strong>
             <p>Hãy kết nối Vercel Blob với môi trường Production của dự án.</p>
@@ -249,14 +242,6 @@ export async function PublicFleetData() {
     <>
       <DashboardPreview data={{ vehicles, drivers, assignments, expenses }} />
       <div className="public-rest">
-        <section className="public-notice" role="note">
-          <span className="notice-mark" aria-hidden="true">i</span>
-          <p>
-            Trang xem công khai, không cần đăng nhập. Theo yêu cầu, thông tin tài xế,
-            lịch sử bàn giao và các khoản chi hiển thị cho bất kỳ ai truy cập được liên kết này.
-          </p>
-        </section>
-
         <RevealSection className="public-metrics" aria-label="Tổng quan đội xe">
             <article className="public-metric">
               <span>TỔNG PHƯƠNG TIỆN</span>
