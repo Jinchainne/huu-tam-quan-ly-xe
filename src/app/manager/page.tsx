@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { requireAdmin } from "@/lib/admin-session";
 import { getFleetData } from "@/lib/fleet-store";
 import {
@@ -350,6 +351,7 @@ export default async function ManagerPage({
 }: {
   searchParams: Promise<{ notice?: string }>;
 }) {
+  await connection();
   await requireAdmin();
 
   return (
