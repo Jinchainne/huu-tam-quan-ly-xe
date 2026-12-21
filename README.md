@@ -11,7 +11,7 @@
 
 ## Chạy trên máy
 
-Yêu cầu Node.js 20.9 trở lên.
+Yêu cầu Node.js 22 trở lên.
 
 ```powershell
 npm install
