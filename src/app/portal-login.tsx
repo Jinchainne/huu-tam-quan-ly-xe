@@ -1,36 +1,10 @@
 import { redirect } from "next/navigation";
-import { getCurrentProfile } from "@/lib/auth";
-import type { AppRole } from "@/lib/supabase/database.types";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
-import { LoginForm } from "./login-form";
+import { hasAdminSession, isAdminPasswordConfigured } from "@/lib/admin-session";
+import { isFleetStorageConfigured } from "@/lib/fleet-store";
+import { AdminLoginForm } from "./admin-login-form";
 
-const messages: Record<string, string> = {
-  inactive: "Tài khoản đang bị khóa. Vui lòng liên hệ quản lý.",
-};
-
-export async function PortalLoginPage({
-  expectedRole,
-  eyebrow,
-  title,
-  description,
-  searchParams,
-}: {
-  expectedRole?: AppRole;
-  eyebrow: string;
-  title: string;
-  description: string;
-  searchParams: Promise<{ status?: string }>;
-}) {
-  const env = getSupabasePublicEnv();
-  if (env) {
-    const current = await getCurrentProfile();
-    if (current?.profile.is_active) {
-      if (current.profile.must_change_password) redirect("/change-password");
-      redirect(current.profile.role === "manager" ? "/manager" : "/driver");
-    }
-  }
-
-  const params = await searchParams;
+export async function PortalLoginPage() {
+  if (await hasAdminSession()) redirect("/manager");
 
   return (
     <main className="login-page">
@@ -48,27 +22,28 @@ export async function PortalLoginPage({
         </div>
 
         <div className="login-content">
-          <p className="section-eyebrow">{eyebrow}</p>
-          <h2>{title}</h2>
-          <p className="text-muted">{description}</p>
-          {messages[params.status ?? ""] ? (
-            <p className="form-error" role="alert">
-              {messages[params.status ?? ""]}
-            </p>
-          ) : null}
-          {env ? (
-            <LoginForm expectedRole={expectedRole} />
-          ) : (
+          <p className="section-eyebrow">KHU VỰC QUẢN TRỊ</p>
+          <h2>Đăng nhập quản trị</h2>
+          <p className="text-muted">
+            Nhập mật khẩu quản trị đã cấu hình trong Vercel.
+          </p>
+          {!isAdminPasswordConfigured() ? (
             <div className="setup-notice" role="status">
-              <strong>Chưa kết nối dữ liệu</strong>
+              <strong>Chưa cấu hình mật khẩu quản trị</strong>
               <p>
-                Cấu hình dự án Supabase và các biến môi trường để bật đăng nhập.
-                Hướng dẫn nằm trong README.
+                Thêm biến môi trường Phanngoctu trong cài đặt Vercel rồi triển khai lại.
               </p>
             </div>
+          ) : !isFleetStorageConfigured() ? (
+            <div className="setup-notice" role="status">
+              <strong>Chưa kết nối dữ liệu</strong>
+              <p>Kết nối private Vercel Blob store với dự án trước khi đăng nhập.</p>
+            </div>
+          ) : (
+            <AdminLoginForm />
           )}
           <p className="login-footnote">
-            Quyền xem và thao tác được phân tách theo vai trò.
+            Dữ liệu đội xe được lưu riêng trên Vercel Blob.
           </p>
         </div>
       </section>

@@ -1,19 +1,12 @@
 import { PortalLoginPage } from "../portal-login";
+import { Suspense } from "react";
 
 export const instant = false;
 
-export default function AdminLoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+export default function AdminLoginPage() {
   return (
-    <PortalLoginPage
-      expectedRole="manager"
-      eyebrow="KHU VỰC QUẢN TRỊ"
-      title="Đăng nhập quản trị"
-      description="Chỉ dành cho tài khoản quản lý được cấp quyền."
-      searchParams={searchParams}
-    />
+    <Suspense fallback={<main className="login-page" />}>
+      <PortalLoginPage />
+    </Suspense>
   );
 }

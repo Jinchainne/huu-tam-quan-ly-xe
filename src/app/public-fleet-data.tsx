@@ -1,10 +1,5 @@
 import { connection } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type {
-  PublicAssignment,
-  PublicExpense,
-  PublicVehicle,
-} from "@/lib/supabase/database.types";
+import { getFleetData, isFleetStorageConfigured } from "@/lib/fleet-store";
 import {
   expenseLabels,
   formatDate,
@@ -16,37 +11,34 @@ import {
 export async function PublicFleetData() {
   await connection();
 
-  const supabase = await createSupabaseServerClient();
-  let vehicles: PublicVehicle[] = [];
-  let assignments: PublicAssignment[] = [];
-  let expenses: PublicExpense[] = [];
-  let loadError: string | null = null;
-
-  if (!supabase) {
-    loadError = "Chưa cấu hình kết nối dữ liệu Supabase.";
-  } else {
-    const [vehiclesResult, assignmentsResult, expensesResult] = await Promise.all([
-      supabase.rpc("get_public_vehicles"),
-      supabase.rpc("get_public_assignments"),
-      supabase.rpc("get_public_expenses"),
-    ]);
-
-    if (vehiclesResult.error || assignmentsResult.error || expensesResult.error) {
-      console.error("Không thể tải trang đội xe công khai.", {
-        vehicles: vehiclesResult.error,
-        assignments: assignmentsResult.error,
-        expenses: expensesResult.error,
-      });
-      loadError = "Không thể tải dữ liệu. Hãy kiểm tra Supabase và chạy migration công khai.";
-    } else {
-      vehicles = vehiclesResult.data;
-      assignments = assignmentsResult.data;
-      expenses = expensesResult.data;
-    }
+  if (!isFleetStorageConfigured()) {
+    return (
+      <>
+        <section className="public-notice" role="note">
+          <span className="notice-mark" aria-hidden="true">i</span>
+          <p>
+            Trang xem công khai, không cần đăng nhập. Tên tài xế, lịch sử bàn giao
+            và chi phí hiển thị cho bất kỳ ai có liên kết.
+          </p>
+        </section>
+        <div className="public-error" role="alert">
+          <strong>Chưa kết nối dữ liệu</strong>
+          <p>Hãy kết nối Vercel Blob với môi trường Production của dự án.</p>
+        </div>
+      </>
+    );
   }
 
+  const { vehicles, assignments, expenses } = await getFleetData();
+  const currentAssignmentByVehicle = new Map(
+    assignments
+      .filter((assignment) => assignment.ended_at === null)
+      .map((assignment) => [assignment.vehicle_id, assignment]),
+  );
+  const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
+
   const activeCount = vehicles.filter((vehicle) => vehicle.status === "active").length;
-  const assignedCount = vehicles.filter((vehicle) => vehicle.driver_name !== null).length;
+  const assignedCount = currentAssignmentByVehicle.size;
   const totalExpenses = expenses.reduce((sum, expense) => sum + expense.amount_vnd, 0);
 
   return (
@@ -59,14 +51,7 @@ export async function PublicFleetData() {
         </p>
       </section>
 
-      {loadError ? (
-        <div className="public-error" role="alert">
-          <strong>Dữ liệu chưa sẵn sàng</strong>
-          <p>{loadError}</p>
-        </div>
-      ) : (
-        <>
-          <section className="public-metrics" aria-label="Tổng quan đội xe">
+      <section className="public-metrics" aria-label="Tổng quan đội xe">
             <article className="public-metric">
               <span>TỔNG PHƯƠNG TIỆN</span>
               <strong>{vehicles.length.toString().padStart(2, "0")}</strong>
@@ -114,7 +99,9 @@ export async function PublicFleetData() {
                     <div className="public-vehicle-details">
                       <div>
                         <span>NGƯỜI ĐƯỢC GIAO</span>
-                        <strong>{vehicle.driver_name || "Chưa phân công"}</strong>
+                        <strong>
+                          {currentAssignmentByVehicle.get(vehicle.id)?.driver_name ?? "Chưa phân công"}
+                        </strong>
                       </div>
                       <div>
                         <span>ODO HIỆN TẠI</span>
@@ -150,8 +137,10 @@ export async function PublicFleetData() {
                     </thead>
                     <tbody>
                       {assignments.map((assignment, index) => (
-                        <tr key={`${assignment.plate}-${assignment.started_at}-${index}`}>
-                          <td className="plate-number">{assignment.plate}</td>
+                        <tr key={assignment.id || `${assignment.vehicle_id}-${assignment.started_at}-${index}`}>
+                          <td className="plate-number">
+                            {vehicleById.get(assignment.vehicle_id)?.plate ?? "Không khả dụng"}
+                          </td>
                           <td>{assignment.driver_name}</td>
                           <td>{formatDateTime(assignment.started_at)}</td>
                           <td>{assignment.ended_at ? formatDateTime(assignment.ended_at) : "Đang giữ xe"}</td>
@@ -179,13 +168,13 @@ export async function PublicFleetData() {
                   {expenses.map((expense, index) => (
                     <article
                       className="public-expense-row"
-                      key={`${expense.plate}-${expense.expense_date}-${expense.amount_vnd}-${index}`}
+                      key={expense.id || `${expense.vehicle_id}-${expense.expense_date}-${index}`}
                     >
                       <div className="expense-date-mark">{formatDate(expense.expense_date).slice(0, 2)}</div>
                       <div className="public-expense-copy">
                         <strong>{expense.description || expenseLabels[expense.category]}</strong>
                         <small>
-                          {expense.plate} · {expenseLabels[expense.category]} · {expense.created_by_name}
+                          {vehicleById.get(expense.vehicle_id)?.plate ?? "Không khả dụng"} · {expenseLabels[expense.category]} · {expense.created_by_name}
                         </small>
                       </div>
                       <strong className="expense-amount">{formatVnd(expense.amount_vnd)}</strong>
@@ -196,9 +185,7 @@ export async function PublicFleetData() {
                 <div className="public-empty">Chưa có chi phí được ghi nhận.</div>
               )}
             </div>
-          </section>
-        </>
-      )}
+      </section>
     </>
   );
 }

@@ -212,6 +212,7 @@ select:focus-visible {
 
 .stack-form input,
 .stack-form select,
+.inline-form input,
 .inline-form select {
   width: 100%;
   min-height: 44px;
@@ -232,6 +233,7 @@ select:focus-visible {
 
 .stack-form input:focus,
 .stack-form select:focus,
+.inline-form input:focus,
 .inline-form select:focus {
   border-color: var(--teal);
   outline: none;
@@ -702,6 +704,7 @@ select:focus-visible {
   min-width: 0;
 }
 
+.inline-form input,
 .inline-form select {
   min-width: 0;
   min-height: 36px;

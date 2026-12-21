@@ -21,7 +21,6 @@ export default function HomePage() {
           <a href="#expenses">Chi phí</a>
         </nav>
         <div className="public-actions">
-          <Link className="public-login-link" href="/login">Đăng nhập nhân viên</Link>
           <Link className="button button-primary public-admin-link" href="/admin">
             Quản trị <span aria-hidden="true">↗</span>
           </Link>

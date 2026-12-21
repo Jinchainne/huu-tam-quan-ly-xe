@@ -1,48 +1,54 @@
-import { requireRole } from "@/lib/auth";
-import { DashboardShell, EmptyState, Notice, PageHeading, expenseLabels, formatDate, formatVnd, todayInVietnam, vehicleStatusLabels } from "../ui";
-import { assignVehicleAction, createDriverAction, createExpenseAction, createVehicleAction } from "../actions";
+import { Suspense } from "react";
+import { requireAdmin } from "@/lib/admin-session";
+import { getFleetData } from "@/lib/fleet-store";
+import { createExpenseAction, createVehicleAction, assignVehicleAction } from "../actions";
+import {
+  DashboardShell,
+  EmptyState,
+  Notice,
+  PageHeading,
+  expenseLabels,
+  formatDate,
+  formatDateTime,
+  formatVnd,
+  todayInVietnam,
+  vehicleStatusLabels,
+} from "../ui";
 
 export const instant = false;
 
 const expenseCategories = Object.entries(expenseLabels);
 const statuses = Object.entries(vehicleStatusLabels);
 
-export default async function ManagerPage({
+async function ManagerDashboard({
   searchParams,
 }: {
   searchParams: Promise<{ notice?: string }>;
 }) {
-  const { supabase, profile } = await requireRole("manager");
+  await requireAdmin();
+  const data = await getFleetData();
   const today = todayInVietnam();
   const monthStart = `${today.slice(0, 7)}-01`;
-  const [vehiclesResult, driversResult, assignmentsResult, expensesResult, monthExpensesResult] = await Promise.all([
-    supabase.from("vehicles").select("*").order("plate"),
-    supabase.from("profiles").select("*").eq("role", "driver").order("full_name"),
-    supabase.from("vehicle_assignments").select("*").is("ended_at", null),
-    supabase.from("vehicle_expenses").select("*").order("expense_date", { ascending: false }).limit(8),
-    supabase.from("vehicle_expenses").select("amount_vnd").gte("expense_date", monthStart).lte("expense_date", today),
-  ]);
-
-  if (vehiclesResult.error || driversResult.error || assignmentsResult.error || expensesResult.error || monthExpensesResult.error) {
-    throw new Error("Không thể tải dữ liệu quản lý đội xe.");
-  }
-
-  const vehicles = vehiclesResult.data;
-  const drivers = driversResult.data;
-  const assignments = assignmentsResult.data;
-  const expenses = expensesResult.data;
-  const driverById = new Map(drivers.map((driver) => [driver.id, driver]));
-  const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
-  const activeDriverByVehicle = new Map(assignments.map((item) => [item.vehicle_id, item.driver_id]));
+  const activeAssignments = data.assignments.filter((item) => item.ended_at === null);
+  const activeDriverByVehicle = new Map(
+    activeAssignments.map((assignment) => [assignment.vehicle_id, assignment]),
+  );
+  const vehicleById = new Map(data.vehicles.map((vehicle) => [vehicle.id, vehicle]));
+  const drivers = new Set(activeAssignments.map((item) => item.driver_name));
+  const recentExpenses = [...data.expenses]
+    .sort((left, right) => right.expense_date.localeCompare(left.expense_date))
+    .slice(0, 8);
+  const totalMonthExpenses = data.expenses
+    .filter((expense) => expense.expense_date >= monthStart && expense.expense_date <= today)
+    .reduce((total, expense) => total + expense.amount_vnd, 0);
   const params = await searchParams;
-  const totalMonthExpenses = monthExpensesResult.data.reduce((total, expense) => total + expense.amount_vnd, 0);
 
   return (
-    <DashboardShell profile={profile}>
+    <DashboardShell displayName="Quản lý">
       <PageHeading
         eyebrow="TỔNG QUAN ĐỘI XE"
         title="Bảng điều hành"
-        description="Theo dõi phương tiện, tài xế và hoạt động vận hành của Hữu Tâm."
+        description="Quản lý phương tiện, bàn giao và chi phí của Hữu Tâm."
         aside={<span className="date-stamp">{formatDate(today)}</span>}
       />
       <Notice message={params.notice} />
@@ -50,23 +56,23 @@ export default async function ManagerPage({
       <section className="metric-grid" aria-label="Tổng quan">
         <article className="metric-card metric-primary">
           <span className="metric-label">Phương tiện</span>
-          <strong>{vehicles.length.toString().padStart(2, "0")}</strong>
+          <strong>{data.vehicles.length.toString().padStart(2, "0")}</strong>
           <span className="metric-footnote">Trong danh sách quản lý</span>
         </article>
         <article className="metric-card">
-          <span className="metric-label">Tài xế</span>
-          <strong>{drivers.filter((driver) => driver.is_active).length.toString().padStart(2, "0")}</strong>
-          <span className="metric-footnote">Tài khoản đang hoạt động</span>
+          <span className="metric-label">Tài xế đang được giao xe</span>
+          <strong>{drivers.size.toString().padStart(2, "0")}</strong>
+          <span className="metric-footnote">Theo phân công hiện tại</span>
         </article>
         <article className="metric-card">
           <span className="metric-label">Đang được phân công</span>
-          <strong>{assignments.length.toString().padStart(2, "0")}</strong>
+          <strong>{activeAssignments.length.toString().padStart(2, "0")}</strong>
           <span className="metric-footnote">Phân công hiện tại</span>
         </article>
         <article className="metric-card">
           <span className="metric-label">Chi phí đã ghi nhận tháng này</span>
           <strong className="metric-money">{formatVnd(totalMonthExpenses)}</strong>
-          <span className="metric-footnote">Tính từ dữ liệu chi phí đã nhập</span>
+          <span className="metric-footnote">Tính từ dữ liệu đã nhập</span>
         </article>
       </section>
 
@@ -77,13 +83,12 @@ export default async function ManagerPage({
               <p className="section-eyebrow">DANH SÁCH PHƯƠNG TIỆN</p>
               <h2>Đội xe</h2>
             </div>
-            <span className="panel-count">{vehicles.length} xe</span>
+            <span className="panel-count">{data.vehicles.length} xe</span>
           </div>
-          {vehicles.length ? (
+          {data.vehicles.length ? (
             <div className="vehicle-list">
-              {vehicles.map((vehicle) => {
-                const driverId = activeDriverByVehicle.get(vehicle.id);
-                const driver = driverId ? driverById.get(driverId) : undefined;
+              {data.vehicles.map((vehicle) => {
+                const assignment = activeDriverByVehicle.get(vehicle.id);
                 return (
                   <article className="vehicle-row" key={vehicle.id}>
                     <div className="vehicle-identity">
@@ -97,21 +102,24 @@ export default async function ManagerPage({
                     </div>
                     <div className="vehicle-assignment">
                       <small>TÀI XẾ HIỆN TẠI</small>
-                      <span>{driver?.full_name ?? "Chưa phân công"}</span>
+                      <span>{assignment?.driver_name ?? "Chưa phân công"}</span>
                     </div>
                     <span className={`status-pill status-${vehicle.status}`}>
                       {vehicleStatusLabels[vehicle.status]}
                     </span>
                     <form action={assignVehicleAction} className="inline-form assignment-form">
                       <input type="hidden" name="vehicle_id" value={vehicle.id} />
-                      <label className="visually-hidden" htmlFor={`driver-${vehicle.id}`}>Phân công tài xế cho {vehicle.plate}</label>
-                      <select id={`driver-${vehicle.id}`} name="driver_id" defaultValue={driverId ?? ""}>
-                        <option value="">Chưa phân công</option>
-                        {drivers.filter((item) => item.is_active).map((item) => (
-                          <option key={item.id} value={item.id}>{item.full_name}</option>
-                        ))}
-                      </select>
-                      <button className="button button-outline button-small">Cập nhật</button>
+                      <label className="visually-hidden" htmlFor={`driver-${vehicle.id}`}>
+                        Tên tài xế nhận xe {vehicle.plate}
+                      </label>
+                      <input
+                        id={`driver-${vehicle.id}`}
+                        name="driver_name"
+                        defaultValue={assignment?.driver_name ?? ""}
+                        maxLength={100}
+                        placeholder="Tên tài xế"
+                      />
+                      <button className="button button-outline button-small">Bàn giao</button>
                     </form>
                   </article>
                 );
@@ -148,68 +156,37 @@ export default async function ManagerPage({
       <section className="content-grid lower-grid">
         <div className="panel">
           <div className="panel-heading">
-            <div><p className="section-eyebrow">ĐỘI NGŨ</p><h2>Tài khoản tài xế</h2></div>
-            <span className="panel-count">{drivers.length} tài khoản</span>
+            <div><p className="section-eyebrow">BÀN GIAO</p><h2>Lịch sử phân công</h2></div>
+            <span className="panel-count">{data.assignments.length} lượt</span>
           </div>
-          {drivers.length ? (
-            <div className="driver-list">
-              {drivers.map((driver) => (
-                <div className="driver-row" key={driver.id}>
-                  <span className="user-avatar" aria-hidden="true">{driver.full_name.trim().charAt(0).toUpperCase()}</span>
-                  <div className="driver-detail"><strong>{driver.full_name}</strong><small>@{driver.username}</small></div>
-                  <span className={`status-pill ${driver.is_active ? "status-active" : "status-inactive"}`}>
-                    {driver.is_active ? "Đang hoạt động" : "Đã khóa"}
-                  </span>
-                </div>
-              ))}
+          {data.assignments.length ? (
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead><tr><th>Phương tiện</th><th>Tài xế</th><th>Bắt đầu</th><th>Kết thúc</th></tr></thead>
+                <tbody>
+                  {data.assignments.map((assignment) => (
+                    <tr key={assignment.id}>
+                      <td className="plate-number">{vehicleById.get(assignment.vehicle_id)?.plate ?? "Không khả dụng"}</td>
+                      <td>{assignment.driver_name}</td>
+                      <td>{formatDateTime(assignment.started_at)}</td>
+                      <td>{assignment.ended_at ? formatDateTime(assignment.ended_at) : "Đang giữ xe"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : (
-            <EmptyState title="Chưa có tài khoản tài xế" description="Tạo tài khoản khi có thông tin tài xế thật." />
+            <EmptyState title="Chưa có lịch sử bàn giao" description="Phân công xe để bắt đầu lưu lịch sử." />
           )}
         </div>
 
-        <div className="panel">
-          <div className="panel-heading">
-            <div><p className="section-eyebrow">TẠO TÀI KHOẢN</p><h2>Thêm tài xế</h2></div>
-          </div>
-          <form action={createDriverAction} className="stack-form compact-form">
-            <label>Họ và tên<input name="full_name" required maxLength={100} /></label>
-            <label>Tên đăng nhập<input name="username" required minLength={3} maxLength={40} autoComplete="off" /></label>
-            <label>Mật khẩu tạm<input name="temporary_password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" /></label>
-            <button className="button button-primary">Tạo tài khoản tài xế</button>
-          </form>
-          <p className="form-note">Tài xế sẽ được yêu cầu đổi mật khẩu khi đăng nhập lần đầu.</p>
-        </div>
-      </section>
-
-      <section className="content-grid lower-grid">
-        <div className="panel">
-          <div className="panel-heading">
-            <div><p className="section-eyebrow">CHI PHÍ VẬN HÀNH</p><h2>Gần đây</h2></div>
-          </div>
-          {expenses.length ? (
-            <div className="expense-list">
-              {expenses.map((expense) => (
-                <div className="expense-row" key={expense.id}>
-                  <div>
-                    <strong>{expense.description || expenseLabels[expense.category]}</strong>
-                    <small>{vehicleById.get(expense.vehicle_id)?.plate ?? "Phương tiện"} · {formatDate(expense.expense_date)} · {expenseLabels[expense.category]}</small>
-                  </div>
-                  <strong className="expense-amount">{formatVnd(expense.amount_vnd)}</strong>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyState title="Chưa có chi phí" description="Chi phí sẽ hiển thị sau khi được ghi nhận." />
-          )}
-        </div>
         <div className="panel">
           <div className="panel-heading">
             <div><p className="section-eyebrow">GHI NHẬN CHI PHÍ</p><h2>Khoản chi mới</h2></div>
           </div>
-          {vehicles.length ? (
+          {data.vehicles.length ? (
             <form action={createExpenseAction} className="stack-form compact-form">
-              <label>Phương tiện<select name="vehicle_id" required>{vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate}</option>)}</select></label>
+              <label>Phương tiện<select name="vehicle_id" required>{data.vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate}</option>)}</select></label>
               <label>Loại chi phí<select name="category">{expenseCategories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ngày chi<input name="expense_date" type="date" required defaultValue={today} /></label>
               <label>Số tiền (VNĐ)<input name="amount_vnd" type="number" inputMode="numeric" min="0" step="1" required /></label>
@@ -224,7 +201,40 @@ export default async function ManagerPage({
         </div>
       </section>
 
-      <p className="data-note">Dữ liệu hiển thị từ hệ thống Supabase. Tài khoản không tự tạo và không có dữ liệu vận hành giả lập.</p>
+      <section className="panel history-panel">
+        <div className="panel-heading">
+          <div><p className="section-eyebrow">CHI PHÍ VẬN HÀNH</p><h2>Gần đây</h2></div>
+        </div>
+        {recentExpenses.length ? (
+          <div className="expense-list">
+            {recentExpenses.map((expense) => (
+              <div className="expense-row" key={expense.id}>
+                <div>
+                  <strong>{expense.description || expenseLabels[expense.category]}</strong>
+                  <small>{vehicleById.get(expense.vehicle_id)?.plate ?? "Phương tiện"} · {formatDate(expense.expense_date)} · {expenseLabels[expense.category]}</small>
+                </div>
+                <strong className="expense-amount">{formatVnd(expense.amount_vnd)}</strong>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState title="Chưa có chi phí" description="Chi phí sẽ hiển thị sau khi được ghi nhận." />
+        )}
+      </section>
+
+      <p className="data-note">Dữ liệu được lưu bền vững trong Vercel Blob. Nhân viên xem trang công khai; chỉ quản trị viên được cập nhật.</p>
     </DashboardShell>
+  );
+}
+
+export default function ManagerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
+  return (
+    <Suspense fallback={<main className="workspace">Đang tải khu quản trị…</main>}>
+      <ManagerDashboard searchParams={searchParams} />
+    </Suspense>
   );
 }

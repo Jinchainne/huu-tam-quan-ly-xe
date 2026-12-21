@@ -1,24 +1,18 @@
 import Link from "next/link";
 import { signOutAction } from "./actions";
-import type { AppRole, Profile } from "@/lib/supabase/database.types";
 import type { ReactNode } from "react";
 
-const roleLabels: Record<AppRole, string> = {
-  manager: "Quản lý",
-  driver: "Tài xế",
-};
-
 export function DashboardShell({
-  profile,
+  displayName,
   children,
 }: {
-  profile: Profile;
+  displayName: string;
   children: ReactNode;
 }) {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link className="topbar-brand" href={profile.role === "manager" ? "/manager" : "/driver"}>
+        <Link className="topbar-brand" href="/manager">
           <span className="brand-mark brand-mark-small" aria-hidden="true">HT</span>
           <span>
             <strong>Hữu Tâm</strong>
@@ -31,11 +25,11 @@ export function DashboardShell({
         <div className="topbar-actions">
           <div className="user-chip">
             <span className="user-avatar" aria-hidden="true">
-              {profile.full_name.trim().charAt(0).toUpperCase()}
+              {displayName.trim().charAt(0).toUpperCase()}
             </span>
             <span className="user-copy">
-              <strong>{profile.full_name}</strong>
-              <small>{roleLabels[profile.role]}</small>
+              <strong>{displayName}</strong>
+              <small>Quản lý</small>
             </span>
           </div>
           <form action={signOutAction}>
@@ -80,30 +74,21 @@ export function Notice({ message }: { message?: string }) {
   const errors = new Set([
     "invalid-vehicle",
     "duplicate-plate",
-    "save-failed",
     "invalid-assignment",
-    "assignment-failed",
-    "invalid-driver",
-    "account-create-failed",
-    "account-cleanup-failed",
     "invalid-expense",
-    "expense-failed",
+    "data-conflict",
+    "vehicle-not-found",
   ]);
   const labels: Record<string, string> = {
     "invalid-vehicle": "Thông tin xe chưa hợp lệ. Vui lòng kiểm tra lại.",
     "duplicate-plate": "Biển số này đã có trong danh sách.",
-    "save-failed": "Không thể lưu xe. Vui lòng thử lại.",
     "vehicle-saved": "Đã thêm xe vào danh sách.",
     "invalid-assignment": "Thông tin phân công chưa hợp lệ.",
-    "assignment-failed": "Không thể cập nhật phân công. Vui lòng thử lại.",
     "assignment-saved": "Đã cập nhật phân công xe.",
-    "invalid-driver": "Thông tin tài xế chưa hợp lệ.",
-    "account-create-failed": "Không thể tạo tài khoản. Hãy thử tên đăng nhập khác.",
-    "account-cleanup-failed": "Chưa thể hoàn tất tạo tài khoản. Cần kiểm tra trong Supabase.",
-    "driver-saved": "Đã tạo tài khoản tài xế. Hãy cấp mật khẩu tạm riêng cho tài xế.",
     "invalid-expense": "Thông tin chi phí chưa hợp lệ.",
-    "expense-failed": "Không thể lưu chi phí. Vui lòng thử lại.",
     "expense-saved": "Đã ghi nhận chi phí.",
+    "data-conflict": "Dữ liệu vừa thay đổi ở phiên khác. Hãy tải lại trang rồi thử lại.",
+    "vehicle-not-found": "Không tìm thấy phương tiện cần cập nhật.",
   };
   const text = labels[message];
   if (!text) return null;
