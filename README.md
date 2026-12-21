@@ -9,8 +9,9 @@
 - Khi tài xế nghỉ, quản trị viên có thể chuyển trạng thái sang “Đã nghỉ”; các lượt bàn giao hiện tại được kết thúc và vẫn lưu trong lịch sử.
 - Dữ liệu được lưu trong private Vercel Blob; không dùng Supabase.
 - Giao diện có chuyển động nhẹ khi mở/cuộn và hiệu ứng tương tác; tôn trọng cài đặt giảm chuyển động của thiết bị.
+- Trang chính được tối ưu như bảng điều hành trên desktop và giao diện app trên điện thoại; cả hai hiển thị cùng dữ liệu Vercel Blob.
 - Bản đồ Google miễn phí hiển thị khu vực Quy Nhơn; vị trí xe trực tiếp sẽ được tích hợp sau khi có thiết bị GPS.
-- Có thể cài website lên màn hình chính Android hoặc iPhone/iPad như một ứng dụng web; cần kết nối internet để tải dữ liệu.
+- Có thể cài website lên màn hình chính Android hoặc iPhone/iPad như một PWA; dữ liệu đồng bộ với web qua cùng website và cần kết nối internet. iPhone cài qua Safari, không dùng APK.
 - Ban đầu chỉ có năm biển số đã xác nhận. Loại xe, số km, tài xế, lịch sử và chi phí chưa được cung cấp sẽ để trống.
 
 ## Chạy trên máy
