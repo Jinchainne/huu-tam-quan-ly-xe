@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PublicFleetData } from "./public-fleet-data";
 import { BrandMark } from "./brand-mark";
-import { GoogleMapEmbed } from "./google-map";
 import { PwaInstallButton } from "./pwa-install-button";
 
 export const instant = false;
@@ -57,7 +56,7 @@ export default function HomePage() {
               <span className="fleet-map-pin" aria-hidden="true">⌖</span>
               <span className="fleet-map-location">
                 <strong>Quy Nhơn</strong>
-                <small>Bình Định · Bản đồ khu vực</small>
+                <small>Khu vực đội xe · Việt Nam</small>
               </span>
               <span className="fleet-map-gps">
                 <span aria-hidden="true" />
@@ -65,15 +64,14 @@ export default function HomePage() {
               </span>
             </div>
             <div className="fleet-map-view">
-              <Suspense
-                fallback={
-                  <div className="fleet-map-placeholder" role="status">
-                    Đang tải Google Maps…
-                  </div>
-                }
-              >
-                <GoogleMapEmbed />
-              </Suspense>
+              <iframe
+                className="fleet-map-frame"
+                title="Google Maps khu vực Quy Nhơn"
+                src="https://www.google.com/maps?q=Quy+Nhon%2C+Binh+Dinh%2C+Vietnam&z=12&output=embed"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
               <a
                 className="fleet-map-open"
                 href="https://www.google.com/maps/search/?api=1&query=Quy%20Nhon%2C%20Binh%20Dinh%2C%20Vietnam"
