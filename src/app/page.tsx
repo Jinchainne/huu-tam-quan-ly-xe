@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PublicFleetData } from "./public-fleet-data";
 import { BrandMark } from "./brand-mark";
+import { GoogleMapEmbed } from "./google-map";
 import { PwaInstallButton } from "./pwa-install-button";
 
 export const instant = false;
@@ -51,16 +52,37 @@ export default function HomePage() {
               Khám phá đội xe <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <div className="fleet-hero-art" aria-hidden="true">
-            <div className="hero-orbit hero-orbit-one" />
-            <div className="hero-orbit hero-orbit-two" />
-            <div className="hero-road">
-              <span className="road-dash" />
-              <span className="road-dash" />
-              <span className="road-dash" />
+          <div className="fleet-map-panel">
+            <div className="fleet-map-header">
+              <span className="fleet-map-pin" aria-hidden="true">⌖</span>
+              <span className="fleet-map-location">
+                <strong>Quy Nhơn</strong>
+                <small>Bình Định · Bản đồ khu vực</small>
+              </span>
+              <span className="fleet-map-gps">
+                <span aria-hidden="true" />
+                Chưa kết nối GPS
+              </span>
             </div>
-            <div className="hero-art-label"><span>HT</span><small>FLEET<br />OVERVIEW</small></div>
-            <span className="hero-coordinate">10°46&apos;N&nbsp; 106°42&apos;E</span>
+            <div className="fleet-map-view">
+              <Suspense
+                fallback={
+                  <div className="fleet-map-placeholder" role="status">
+                    Đang tải Google Maps…
+                  </div>
+                }
+              >
+                <GoogleMapEmbed />
+              </Suspense>
+              <a
+                className="fleet-map-open"
+                href="https://www.google.com/maps/search/?api=1&query=Quy%20Nhon%2C%20Binh%20Dinh%2C%20Vietnam"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Mở Google Maps <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </section>
 
