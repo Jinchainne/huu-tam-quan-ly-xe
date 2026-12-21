@@ -8,6 +8,7 @@
 - Khu vực `/manager` yêu cầu phiên đăng nhập quản trị; cho phép thêm phương tiện và tài xế, cập nhật hồ sơ, bàn giao/thu hồi xe, ghi chi phí.
 - Khi tài xế nghỉ, quản trị viên có thể chuyển trạng thái sang “Đã nghỉ”; các lượt bàn giao hiện tại được kết thúc và vẫn lưu trong lịch sử.
 - Dữ liệu được lưu trong private Vercel Blob; không dùng Supabase.
+- Giao diện có chuyển động nhẹ khi mở/cuộn và hiệu ứng tương tác; tôn trọng cài đặt giảm chuyển động của thiết bị.
 - Có thể cài website lên màn hình chính Android hoặc iPhone/iPad như một ứng dụng web; cần kết nối internet để tải dữ liệu.
 - Ban đầu chỉ có năm biển số đã xác nhận. Loại xe, số km, tài xế, lịch sử và chi phí chưa được cung cấp sẽ để trống.
 

@@ -7,6 +7,7 @@ import {
   formatVnd,
   vehicleStatusLabels,
 } from "./ui";
+import { RevealSection } from "./reveal-section";
 
 export async function PublicFleetData() {
   await connection();
@@ -56,7 +57,7 @@ export async function PublicFleetData() {
         </p>
       </section>
 
-      <section className="public-metrics" aria-label="Tổng quan đội xe">
+      <RevealSection className="public-metrics" aria-label="Tổng quan đội xe">
             <article className="public-metric">
               <span>TỔNG PHƯƠNG TIỆN</span>
               <strong>{vehicles.length.toString().padStart(2, "0")}</strong>
@@ -77,9 +78,9 @@ export async function PublicFleetData() {
               <strong>{formatVnd(totalExpenses)}</strong>
               <small>Tổng các khoản trong hệ thống</small>
             </article>
-          </section>
+          </RevealSection>
 
-          <section className="public-section" id="vehicles">
+          <RevealSection className="public-section" id="vehicles">
             <div className="public-section-heading">
               <div>
                 <p className="section-eyebrow">01 / PHƯƠNG TIỆN</p>
@@ -123,9 +124,9 @@ export async function PublicFleetData() {
             ) : (
               <div className="public-empty">Chưa có thông tin phương tiện.</div>
             )}
-          </section>
+          </RevealSection>
 
-          <section className="public-section public-driver-section" id="drivers">
+          <RevealSection className="public-section public-driver-section" id="drivers">
             <div className="public-section-heading">
               <div>
                 <p className="section-eyebrow">02 / TÀI XẾ</p>
@@ -158,9 +159,9 @@ export async function PublicFleetData() {
             ) : (
               <div className="public-empty">Chưa có thông tin tài xế được cập nhật.</div>
             )}
-          </section>
+          </RevealSection>
 
-          <section className="public-data-grid">
+          <RevealSection className="public-data-grid">
             <div className="public-section" id="history">
               <div className="public-section-heading">
                 <div>
@@ -225,7 +226,7 @@ export async function PublicFleetData() {
                 <div className="public-empty">Chưa có chi phí được ghi nhận.</div>
               )}
             </div>
-      </section>
+      </RevealSection>
     </>
   );
 }

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/admin-session";
 import { getFleetData } from "@/lib/fleet-store";
+import { RevealSection } from "../reveal-section";
 import {
   assignVehicleAction,
   createDriverAction,
@@ -71,7 +72,7 @@ async function ManagerDashboard({
       />
       <Notice message={params.notice} />
 
-      <section className="metric-grid" id="overview" aria-label="Tổng quan">
+      <RevealSection className="metric-grid" id="overview" aria-label="Tổng quan">
         <article className="metric-card metric-primary">
           <span className="metric-label">Phương tiện</span>
           <strong>{data.vehicles.length.toString().padStart(2, "0")}</strong>
@@ -92,9 +93,9 @@ async function ManagerDashboard({
           <strong className="metric-money">{formatVnd(totalMonthExpenses)}</strong>
           <span className="metric-footnote">Tính từ dữ liệu đã nhập</span>
         </article>
-      </section>
+      </RevealSection>
 
-      <section className="content-grid" id="vehicles">
+      <RevealSection className="content-grid" id="vehicles">
         <div className="panel panel-wide">
           <div className="panel-heading">
             <div>
@@ -183,9 +184,9 @@ async function ManagerDashboard({
           </form>
           <p className="form-note">Chỉ nhập số liệu đã xác minh; thông tin chưa có sẽ để trống.</p>
         </aside>
-      </section>
+      </RevealSection>
 
-      <section className="content-grid lower-grid" id="drivers">
+      <RevealSection className="content-grid lower-grid" id="drivers">
         <div className="panel">
           <div className="panel-heading">
             <div>
@@ -270,9 +271,9 @@ async function ManagerDashboard({
             sẽ kết thúc và được giữ trong lịch sử.
           </p>
         </aside>
-      </section>
+      </RevealSection>
 
-      <section className="content-grid lower-grid">
+      <RevealSection className="content-grid lower-grid">
         <div className="panel" id="history">
           <div className="panel-heading">
             <div><p className="section-eyebrow">BÀN GIAO</p><h2>Lịch sử phân công</h2></div>
@@ -318,9 +319,9 @@ async function ManagerDashboard({
             <EmptyState title="Chưa có phương tiện" description="Cần có phương tiện trước khi ghi nhận chi phí." />
           )}
         </div>
-      </section>
+      </RevealSection>
 
-      <section className="panel history-panel">
+      <RevealSection className="panel history-panel">
         <div className="panel-heading">
           <div><p className="section-eyebrow">CHI PHÍ VẬN HÀNH</p><h2>Gần đây</h2></div>
         </div>
@@ -339,7 +340,7 @@ async function ManagerDashboard({
         ) : (
           <EmptyState title="Chưa có chi phí" description="Chi phí sẽ hiển thị sau khi được ghi nhận." />
         )}
-      </section>
+      </RevealSection>
 
       <p className="data-note">Dữ liệu được lưu bền vững trong Vercel Blob. Nhân viên xem trang công khai; chỉ quản trị viên được cập nhật.</p>
     </DashboardShell>

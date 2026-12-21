@@ -2994,3 +2994,272 @@ select:focus-visible {
     padding-left: 9px;
   }
 }
+
+.fleet-hero-copy > .hero-brand-lockup,
+.fleet-hero-copy > .hero-eyebrow,
+.fleet-hero-copy > h1,
+.fleet-hero-copy > .hero-description,
+.fleet-hero-copy > .hero-cta {
+  animation: hero-enter 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.fleet-hero-copy > .hero-brand-lockup {
+  animation-delay: 50ms;
+}
+
+.fleet-hero-copy > .hero-eyebrow {
+  animation-delay: 120ms;
+}
+
+.fleet-hero-copy > h1 {
+  animation-delay: 190ms;
+}
+
+.fleet-hero-copy > .hero-description {
+  animation-delay: 260ms;
+}
+
+.fleet-hero-copy > .hero-cta {
+  animation-delay: 330ms;
+}
+
+.fleet-hero-art {
+  animation: art-enter 850ms 160ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.hero-orbit-one,
+.hero-orbit-two {
+  animation: orbit-breathe 8s ease-in-out infinite alternate;
+}
+
+.hero-orbit-two {
+  animation-delay: -4s;
+}
+
+.hero-art-label {
+  animation: hero-float 5s ease-in-out infinite;
+}
+
+.road-dash {
+  animation: road-dash-pulse 2.4s ease-in-out infinite;
+}
+
+.road-dash:nth-child(2) {
+  animation-delay: 400ms;
+}
+
+.road-dash:nth-child(3) {
+  animation-delay: 800ms;
+}
+
+.fleet-hero .hero-eyebrow > span {
+  animation: status-glow 2.6s ease-in-out infinite;
+}
+
+.motion-reveal[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.motion-reveal[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 600ms ease,
+    transform 600ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.motion-reveal[data-reveal="visible"] .public-vehicle-card,
+.motion-reveal[data-reveal="visible"] .public-driver-card,
+.motion-reveal[data-reveal="visible"] .metric-card,
+.motion-reveal[data-reveal="visible"] .panel {
+  animation: card-arrive 450ms ease both;
+}
+
+.motion-reveal[data-reveal="visible"] .public-vehicle-card:nth-child(2),
+.motion-reveal[data-reveal="visible"] .public-driver-card:nth-child(2),
+.motion-reveal[data-reveal="visible"] .metric-card:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.motion-reveal[data-reveal="visible"] .public-vehicle-card:nth-child(3),
+.motion-reveal[data-reveal="visible"] .public-driver-card:nth-child(3),
+.motion-reveal[data-reveal="visible"] .metric-card:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.motion-reveal[data-reveal="visible"] .public-vehicle-card:nth-child(4),
+.motion-reveal[data-reveal="visible"] .public-driver-card:nth-child(4),
+.motion-reveal[data-reveal="visible"] .metric-card:nth-child(4) {
+  animation-delay: 210ms;
+}
+
+.motion-reveal[data-reveal="visible"] .public-vehicle-card:nth-child(5),
+.motion-reveal[data-reveal="visible"] .public-driver-card:nth-child(5) {
+  animation-delay: 280ms;
+}
+
+.motion-reveal[data-reveal="visible"] .public-vehicle-card:nth-child(6),
+.motion-reveal[data-reveal="visible"] .public-driver-card:nth-child(6) {
+  animation-delay: 350ms;
+}
+
+.driver-status-dot {
+  animation: status-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes art-enter {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes orbit-breathe {
+  from {
+    opacity: 0.66;
+    scale: 0.98;
+  }
+  to {
+    opacity: 1;
+    scale: 1.035;
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes road-dash-pulse {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes status-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgb(74 180 125 / 15%);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgb(74 180 125 / 6%);
+  }
+}
+
+@keyframes card-arrive {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .public-vehicle-card,
+  .public-driver-card {
+    transition:
+      transform 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .public-vehicle-card:hover,
+  .public-driver-card:hover {
+    transform: translateY(-3px);
+    border-color: #c9d8ec;
+    box-shadow: 0 10px 24px rgb(29 60 71 / 9%);
+  }
+
+  .app-main .metric-card {
+    transition: transform 220ms ease, box-shadow 220ms ease;
+  }
+
+  .app-main .metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgb(22 51 84 / 11%);
+  }
+}
+
+@media (max-width: 760px) {
+  .fleet-hero::after {
+    position: absolute;
+    z-index: 0;
+    inset: -35%;
+    background: linear-gradient(
+      108deg,
+      transparent 46%,
+      rgb(255 255 255 / 5%) 50%,
+      transparent 54%
+    );
+    content: "";
+    pointer-events: none;
+    transform: translateX(-65%);
+    animation: mobile-route-sheen 9s ease-in-out infinite;
+  }
+
+  .fleet-hero-copy {
+    z-index: 1;
+  }
+}
+
+@keyframes mobile-route-sheen {
+  0%,
+  35% {
+    transform: translateX(-65%);
+  }
+  80%,
+  100% {
+    transform: translateX(65%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleet-hero-copy > *,
+  .fleet-hero-art,
+  .hero-orbit,
+  .hero-art-label,
+  .road-dash,
+  .fleet-hero .hero-eyebrow > span,
+  .motion-reveal,
+  .motion-reveal .public-vehicle-card,
+  .motion-reveal .public-driver-card,
+  .motion-reveal .metric-card,
+  .motion-reveal .panel,
+  .app-main .metric-card,
+  .driver-status-dot,
+  .fleet-hero::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .motion-reveal[data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
