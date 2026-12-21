@@ -1,7 +1,13 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin-session";
 import { getFleetData } from "@/lib/fleet-store";
-import { createExpenseAction, createVehicleAction, assignVehicleAction } from "../actions";
+import {
+  assignVehicleAction,
+  createDriverAction,
+  createExpenseAction,
+  createVehicleAction,
+  updateDriverAction,
+} from "../actions";
 import {
   DashboardShell,
   EmptyState,
@@ -33,7 +39,19 @@ async function ManagerDashboard({
     activeAssignments.map((assignment) => [assignment.vehicle_id, assignment]),
   );
   const vehicleById = new Map(data.vehicles.map((vehicle) => [vehicle.id, vehicle]));
-  const drivers = new Set(activeAssignments.map((item) => item.driver_name));
+  const activeDriverCount = data.drivers.filter((driver) => driver.status === "active").length;
+  const driverById = new Map(data.drivers.map((driver) => [driver.id, driver]));
+  const activeDriverIds = new Set(
+    activeAssignments.map((assignment) => assignment.driver_id).filter(Boolean),
+  );
+  const assignedVehiclesByDriver = new Map<string, string[]>();
+  for (const assignment of activeAssignments) {
+    if (!assignment.driver_id) continue;
+    const plates = assignedVehiclesByDriver.get(assignment.driver_id) ?? [];
+    const plate = vehicleById.get(assignment.vehicle_id)?.plate;
+    if (plate) plates.push(plate);
+    assignedVehiclesByDriver.set(assignment.driver_id, plates);
+  }
   const recentExpenses = [...data.expenses]
     .sort((left, right) => right.expense_date.localeCompare(left.expense_date))
     .slice(0, 8);
@@ -52,16 +70,16 @@ async function ManagerDashboard({
       />
       <Notice message={params.notice} />
 
-      <section className="metric-grid" aria-label="Tổng quan">
+      <section className="metric-grid" id="overview" aria-label="Tổng quan">
         <article className="metric-card metric-primary">
           <span className="metric-label">Phương tiện</span>
           <strong>{data.vehicles.length.toString().padStart(2, "0")}</strong>
           <span className="metric-footnote">Trong danh sách quản lý</span>
         </article>
         <article className="metric-card">
-          <span className="metric-label">Tài xế đang được giao xe</span>
-          <strong>{drivers.size.toString().padStart(2, "0")}</strong>
-          <span className="metric-footnote">Theo phân công hiện tại</span>
+          <span className="metric-label">Tài xế đang hoạt động</span>
+          <strong>{activeDriverCount.toString().padStart(2, "0")}</strong>
+          <span className="metric-footnote">Đang hoạt động trong danh sách</span>
         </article>
         <article className="metric-card">
           <span className="metric-label">Đang được phân công</span>
@@ -75,7 +93,7 @@ async function ManagerDashboard({
         </article>
       </section>
 
-      <section className="content-grid">
+      <section className="content-grid" id="vehicles">
         <div className="panel panel-wide">
           <div className="panel-heading">
             <div>
@@ -101,7 +119,11 @@ async function ManagerDashboard({
                     </div>
                     <div className="vehicle-assignment">
                       <small>TÀI XẾ HIỆN TẠI</small>
-                      <span>{assignment?.driver_name ?? "Chưa phân công"}</span>
+                      <span>
+                        {assignment
+                          ? driverById.get(assignment.driver_id ?? "")?.name ?? assignment.driver_name
+                          : "Chưa phân công"}
+                      </span>
                     </div>
                     <span className={`status-pill status-${vehicle.status}`}>
                       {vehicleStatusLabels[vehicle.status]}
@@ -109,16 +131,26 @@ async function ManagerDashboard({
                     <form action={assignVehicleAction} className="inline-form assignment-form">
                       <input type="hidden" name="vehicle_id" value={vehicle.id} />
                       <label className="visually-hidden" htmlFor={`driver-${vehicle.id}`}>
-                        Tên tài xế nhận xe {vehicle.plate}
+                        Chọn tài xế nhận xe {vehicle.plate}
                       </label>
-                      <input
+                      <select
                         id={`driver-${vehicle.id}`}
-                        name="driver_name"
-                        defaultValue={assignment?.driver_name ?? ""}
-                        maxLength={100}
-                        placeholder="Tên tài xế"
-                      />
-                      <button className="button button-outline button-small">Bàn giao</button>
+                        name="driver_id"
+                        defaultValue={assignment?.driver_id ?? ""}
+                      >
+                        <option value="">Chưa phân công</option>
+                        {data.drivers
+                          .filter(
+                            (driver) =>
+                              driver.status === "active" &&
+                              (!activeDriverIds.has(driver.id) ||
+                                driver.id === assignment?.driver_id),
+                          )
+                          .map((driver) => (
+                            <option key={driver.id} value={driver.id}>{driver.name}</option>
+                          ))}
+                      </select>
+                      <button className="button button-outline button-small">Cập nhật</button>
                     </form>
                   </article>
                 );
@@ -152,8 +184,95 @@ async function ManagerDashboard({
         </aside>
       </section>
 
-      <section className="content-grid lower-grid">
+      <section className="content-grid lower-grid" id="drivers">
         <div className="panel">
+          <div className="panel-heading">
+            <div>
+              <p className="section-eyebrow">HỒ SƠ NHÂN SỰ</p>
+              <h2>Danh sách tài xế</h2>
+            </div>
+            <span className="panel-count">{activeDriverCount} đang hoạt động</span>
+          </div>
+          {data.drivers.length ? (
+            <div className="driver-list">
+              {data.drivers.map((driver) => {
+                const assignedPlates = assignedVehiclesByDriver.get(driver.id) ?? [];
+                return (
+                  <article className="driver-management-row" key={driver.id}>
+                    <div className="driver-initial" aria-hidden="true">
+                      {driver.name.trim().charAt(0).toUpperCase()}
+                    </div>
+                    <div className="driver-management-details">
+                      <span className={`status-pill driver-status-${driver.status}`}>
+                        {driver.status === "active" ? "Đang làm việc" : "Đã nghỉ"}
+                      </span>
+                      <small>
+                        {assignedPlates.length
+                          ? `Đang nhận xe: ${assignedPlates.join(", ")}`
+                          : "Chưa được phân công xe"}
+                      </small>
+                    </div>
+                    <form action={updateDriverAction} className="driver-edit-form">
+                      <input type="hidden" name="driver_id" value={driver.id} />
+                      <label className="visually-hidden" htmlFor={`driver-name-${driver.id}`}>
+                        Họ tên tài xế
+                      </label>
+                      <input
+                        id={`driver-name-${driver.id}`}
+                        maxLength={100}
+                        minLength={2}
+                        name="name"
+                        required
+                        defaultValue={driver.name}
+                      />
+                      <label className="visually-hidden" htmlFor={`driver-status-${driver.id}`}>
+                        Trạng thái làm việc
+                      </label>
+                      <select
+                        id={`driver-status-${driver.id}`}
+                        name="status"
+                        defaultValue={driver.status}
+                      >
+                        <option value="active">Đang làm việc</option>
+                        <option value="inactive">Đã nghỉ</option>
+                      </select>
+                      <button className="button button-outline button-small">Lưu</button>
+                    </form>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState
+              title="Chưa có tài xế"
+              description="Thêm hồ sơ tài xế để có thể phân công phương tiện."
+            />
+          )}
+        </div>
+
+        <aside className="panel">
+          <div className="panel-heading">
+            <div>
+              <p className="section-eyebrow">BỔ SUNG NHÂN SỰ</p>
+              <h2>Thêm tài xế</h2>
+            </div>
+          </div>
+          <form action={createDriverAction} className="stack-form compact-form">
+            <label>
+              Họ và tên
+              <input name="name" required minLength={2} maxLength={100} />
+            </label>
+            <button className="button button-primary">Thêm tài xế</button>
+          </form>
+          <p className="form-note">
+            Khi chuyển tài xế sang trạng thái đã nghỉ, các lượt bàn giao hiện tại
+            sẽ kết thúc và được giữ trong lịch sử.
+          </p>
+        </aside>
+      </section>
+
+      <section className="content-grid lower-grid">
+        <div className="panel" id="history">
           <div className="panel-heading">
             <div><p className="section-eyebrow">BÀN GIAO</p><h2>Lịch sử phân công</h2></div>
             <span className="panel-count">{data.assignments.length} lượt</span>
@@ -179,7 +298,7 @@ async function ManagerDashboard({
           )}
         </div>
 
-        <div className="panel">
+        <div className="panel" id="expenses">
           <div className="panel-heading">
             <div><p className="section-eyebrow">GHI NHẬN CHI PHÍ</p><h2>Khoản chi mới</h2></div>
           </div>

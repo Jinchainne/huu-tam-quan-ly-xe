@@ -11,8 +11,11 @@ import {
   verifyAdminPassword,
 } from "@/lib/admin-session";
 import {
+  DuplicateDriverNameError,
   DuplicatePlateError,
   FleetDataConflictError,
+  FleetDriverAlreadyAssignedError,
+  FleetDriverNotFoundError,
   FleetRecordNotFoundError,
   updateFleetData,
 } from "@/lib/fleet-store";
@@ -50,11 +53,20 @@ function handleFleetMutationError(error: unknown): never {
   if (error instanceof DuplicatePlateError) {
     redirect("/manager?notice=duplicate-plate");
   }
+  if (error instanceof DuplicateDriverNameError) {
+    redirect("/manager?notice=duplicate-driver");
+  }
   if (error instanceof FleetDataConflictError) {
     redirect("/manager?notice=data-conflict");
   }
   if (error instanceof FleetRecordNotFoundError) {
     redirect("/manager?notice=vehicle-not-found");
+  }
+  if (error instanceof FleetDriverNotFoundError) {
+    redirect("/manager?notice=driver-not-found");
+  }
+  if (error instanceof FleetDriverAlreadyAssignedError) {
+    redirect("/manager?notice=driver-already-assigned");
   }
   throw error;
 }
@@ -118,16 +130,115 @@ export async function createVehicleAction(formData: FormData) {
   redirect("/manager?notice=vehicle-saved");
 }
 
+export async function createDriverAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = z
+    .object({ name: z.string().trim().min(2).max(100) })
+    .safeParse({ name: formData.get("name") });
+  if (!parsed.success) redirect("/manager?notice=invalid-driver");
+
+  try {
+    await updateFleetData((current) => {
+      const nameKey = parsed.data.name.toLocaleLowerCase("vi-VN");
+      if (
+        current.drivers.some(
+          (driver) =>
+            driver.status === "active" &&
+            driver.name.toLocaleLowerCase("vi-VN") === nameKey,
+        )
+      ) {
+        throw new DuplicateDriverNameError();
+      }
+
+      return {
+        ...current,
+        drivers: [
+          ...current.drivers,
+          { id: randomUUID(), name: parsed.data.name, status: "active" },
+        ],
+      };
+    });
+  } catch (error) {
+    handleFleetMutationError(error);
+  }
+
+  revalidateFleetPages();
+  redirect("/manager?notice=driver-saved");
+}
+
+export async function updateDriverAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = z
+    .object({
+      driver_id: z.string().min(1).max(100),
+      name: z.string().trim().min(2).max(100),
+      status: z.enum(["active", "inactive"]),
+    })
+    .safeParse({
+      driver_id: formData.get("driver_id"),
+      name: formData.get("name"),
+      status: formData.get("status"),
+    });
+  if (!parsed.success) redirect("/manager?notice=invalid-driver");
+
+  try {
+    await updateFleetData((current) => {
+      const driver = current.drivers.find((item) => item.id === parsed.data.driver_id);
+      if (!driver) throw new FleetDriverNotFoundError();
+
+      const nameKey = parsed.data.name.toLocaleLowerCase("vi-VN");
+      if (
+        parsed.data.status === "active" &&
+        current.drivers.some(
+          (item) =>
+            item.id !== driver.id &&
+            item.status === "active" &&
+            item.name.toLocaleLowerCase("vi-VN") === nameKey,
+        )
+      ) {
+        throw new DuplicateDriverNameError();
+      }
+
+      if (driver.name === parsed.data.name && driver.status === parsed.data.status) {
+        return current;
+      }
+
+      const now = new Date().toISOString();
+      return {
+        ...current,
+        drivers: current.drivers.map((item) =>
+          item.id === driver.id
+            ? { ...item, name: parsed.data.name, status: parsed.data.status }
+            : item,
+        ),
+        assignments: current.assignments.map((assignment) => {
+          if (assignment.driver_id !== driver.id || assignment.ended_at !== null) {
+            return assignment;
+          }
+          return parsed.data.status === "inactive"
+            ? { ...assignment, ended_at: now }
+            : { ...assignment, driver_name: parsed.data.name };
+        }),
+      };
+    });
+  } catch (error) {
+    handleFleetMutationError(error);
+  }
+
+  revalidateFleetPages();
+  redirect("/manager?notice=driver-updated");
+}
+
 export async function assignVehicleAction(formData: FormData) {
   await requireAdmin();
   const parsed = z
     .object({
       vehicle_id: z.string().min(1).max(100),
-      driver_name: z.string().trim().max(100),
+      driver_id: z.string().max(100),
     })
     .safeParse({
       vehicle_id: formData.get("vehicle_id"),
-      driver_name: formData.get("driver_name") ?? "",
+      driver_id: formData.get("driver_id") ?? "",
     });
   if (!parsed.success) redirect("/manager?notice=invalid-assignment");
 
@@ -142,17 +253,37 @@ export async function assignVehicleAction(formData: FormData) {
           assignment.vehicle_id === parsed.data.vehicle_id &&
           assignment.ended_at === null,
       );
-      if (active?.driver_name === parsed.data.driver_name) return current;
+      const driver = parsed.data.driver_id
+        ? current.drivers.find(
+            (item) =>
+              item.id === parsed.data.driver_id && item.status === "active",
+          )
+        : undefined;
+      if (parsed.data.driver_id && !driver) throw new FleetDriverNotFoundError();
+      if (active?.driver_id === (driver?.id ?? null)) return current;
+      if (
+        driver &&
+        current.assignments.some(
+          (assignment) =>
+            assignment.driver_id === driver.id &&
+            assignment.ended_at === null &&
+            assignment.vehicle_id !== parsed.data.vehicle_id,
+        )
+      ) {
+        throw new FleetDriverAlreadyAssignedError();
+      }
+      if (!active && !driver) return current;
 
       const now = new Date().toISOString();
       const assignments = current.assignments.map((assignment) =>
         assignment.id === active?.id ? { ...assignment, ended_at: now } : assignment,
       );
-      if (parsed.data.driver_name) {
+      if (driver) {
         assignments.unshift({
           id: randomUUID(),
           vehicle_id: parsed.data.vehicle_id,
-          driver_name: parsed.data.driver_name,
+          driver_id: driver.id,
+          driver_name: driver.name,
           started_at: now,
           ended_at: null,
           note: null,

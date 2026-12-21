@@ -5,8 +5,10 @@
 ## Chức năng
 
 - Trang công khai hiển thị đội xe, người đang nhận xe, lịch sử bàn giao và chi phí. Bất kỳ ai có liên kết đều xem được các thông tin này.
-- Khu vực `/manager` yêu cầu phiên đăng nhập quản trị; cho phép thêm phương tiện, cập nhật tình trạng, phân công/thu hồi xe và ghi chi phí.
+- Khu vực `/manager` yêu cầu phiên đăng nhập quản trị; cho phép thêm phương tiện và tài xế, cập nhật hồ sơ, bàn giao/thu hồi xe, ghi chi phí.
+- Khi tài xế nghỉ, quản trị viên có thể chuyển trạng thái sang “Đã nghỉ”; các lượt bàn giao hiện tại được kết thúc và vẫn lưu trong lịch sử.
 - Dữ liệu được lưu trong private Vercel Blob; không dùng Supabase.
+- Có thể cài website lên màn hình chính Android hoặc iPhone/iPad như một ứng dụng web; cần kết nối internet để tải dữ liệu.
 - Ban đầu chỉ có năm biển số đã xác nhận. Loại xe, số km, tài xế, lịch sử và chi phí chưa được cung cấp sẽ để trống.
 
 ## Chạy trên máy
@@ -35,6 +37,13 @@ npm run build
 4. Deploy ứng dụng. Dữ liệu ban đầu được tạo khi có lần cập nhật đầu tiên; ứng dụng không tự điền tên tài xế, ODO hay chi phí.
 
 Không commit `.env.local`. Tệp `.env.example` chỉ ghi tên biến và giá trị mẫu, không chứa thông tin xác thực.
+
+## Cài trên điện thoại
+
+- **Android:** mở website bằng Chrome, chạm **Cài ứng dụng** (hoặc chọn **Cài đặt ứng dụng** trong menu trình duyệt).
+- **iPhone/iPad:** mở website bằng Safari, chạm **Chia sẻ → Thêm vào màn hình chính → Thêm**.
+
+Đây là PWA chạy qua website HTTPS, không cần đưa lên Google Play hoặc App Store.
 
 ## Quyền riêng tư
 

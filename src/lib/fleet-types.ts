@@ -19,9 +19,16 @@ export type Vehicle = {
   odometer_km: number | null;
 };
 
+export type FleetDriver = {
+  id: string;
+  name: string;
+  status: "active" | "inactive";
+};
+
 export type VehicleAssignment = {
   id: string;
   vehicle_id: string;
+  driver_id: string | null;
   driver_name: string;
   started_at: string;
   ended_at: string | null;
@@ -43,6 +50,7 @@ export type VehicleExpense = {
 
 export type FleetData = {
   vehicles: Vehicle[];
+  drivers: FleetDriver[];
   assignments: VehicleAssignment[];
   expenses: VehicleExpense[];
 };

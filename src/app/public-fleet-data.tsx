@@ -29,16 +29,21 @@ export async function PublicFleetData() {
     );
   }
 
-  const { vehicles, assignments, expenses } = await getFleetData();
+  const { vehicles, drivers, assignments, expenses } = await getFleetData();
   const currentAssignmentByVehicle = new Map(
     assignments
       .filter((assignment) => assignment.ended_at === null)
       .map((assignment) => [assignment.vehicle_id, assignment]),
   );
   const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
+  const activeDrivers = drivers.filter((driver) => driver.status === "active");
+  const assignedVehicleByDriver = new Map(
+    assignments
+      .filter((assignment) => assignment.ended_at === null && assignment.driver_id)
+      .map((assignment) => [assignment.driver_id, assignment.vehicle_id]),
+  );
 
   const activeCount = vehicles.filter((vehicle) => vehicle.status === "active").length;
-  const assignedCount = currentAssignmentByVehicle.size;
   const totalExpenses = expenses.reduce((sum, expense) => sum + expense.amount_vnd, 0);
 
   return (
@@ -63,9 +68,9 @@ export async function PublicFleetData() {
               <small>Theo trạng thái đã cập nhật</small>
             </article>
             <article className="public-metric">
-              <span>ĐANG PHÂN CÔNG</span>
-              <strong>{assignedCount.toString().padStart(2, "0")}</strong>
-              <small>Phân công hiện tại</small>
+              <span>TÀI XẾ ĐANG LÀM</span>
+              <strong>{activeDrivers.length.toString().padStart(2, "0")}</strong>
+              <small>Trong danh sách tài xế</small>
             </article>
             <article className="public-metric public-metric-highlight">
               <span>CHI PHÍ ĐÃ GHI NHẬN</span>
@@ -120,11 +125,46 @@ export async function PublicFleetData() {
             )}
           </section>
 
+          <section className="public-section public-driver-section" id="drivers">
+            <div className="public-section-heading">
+              <div>
+                <p className="section-eyebrow">02 / TÀI XẾ</p>
+                <h2>Đội ngũ tài xế</h2>
+              </div>
+              <span className="panel-count">{activeDrivers.length} người</span>
+            </div>
+            {activeDrivers.length ? (
+              <div className="public-driver-grid">
+                {activeDrivers.map((driver) => {
+                  const vehicleId = assignedVehicleByDriver.get(driver.id);
+                  return (
+                    <article className="public-driver-card" key={driver.id}>
+                      <span className="driver-initial" aria-hidden="true">
+                        {driver.name.trim().charAt(0).toUpperCase()}
+                      </span>
+                      <div>
+                        <strong>{driver.name}</strong>
+                        <small>
+                          {vehicleId
+                            ? `Đang nhận xe ${vehicleById.get(vehicleId)?.plate ?? ""}`
+                            : "Chưa được phân công xe"}
+                        </small>
+                      </div>
+                      <span className="driver-status-dot" aria-label="Đang làm việc" />
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="public-empty">Chưa có thông tin tài xế được cập nhật.</div>
+            )}
+          </section>
+
           <section className="public-data-grid">
             <div className="public-section" id="history">
               <div className="public-section-heading">
                 <div>
-                  <p className="section-eyebrow">02 / LỊCH SỬ</p>
+                  <p className="section-eyebrow">03 / LỊCH SỬ</p>
                   <h2>Bàn giao phương tiện</h2>
                 </div>
                 <span className="panel-count">{assignments.length} lượt</span>
@@ -158,7 +198,7 @@ export async function PublicFleetData() {
             <div className="public-section" id="expenses">
               <div className="public-section-heading">
                 <div>
-                  <p className="section-eyebrow">03 / CHI PHÍ</p>
+                  <p className="section-eyebrow">04 / CHI PHÍ</p>
                   <h2>Chi phí vận hành</h2>
                 </div>
                 <span className="panel-count">{expenses.length} khoản</span>

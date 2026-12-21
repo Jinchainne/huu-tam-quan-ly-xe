@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PublicFleetData } from "./public-fleet-data";
+import { BrandMark } from "./brand-mark";
+import { PwaInstallButton } from "./pwa-install-button";
 
 export const instant = false;
 
@@ -9,18 +11,20 @@ export default function HomePage() {
     <div className="public-shell">
       <header className="public-header">
         <Link className="public-brand" href="/" aria-label="Hữu Tâm, trang đội xe">
-          <span className="brand-mark brand-mark-small" aria-hidden="true">HT</span>
+          <BrandMark className="public-brand-mark" />
           <span>
             <strong>Hữu Tâm</strong>
-            <small>ĐỘI XE · THÔNG TIN VẬN HÀNH</small>
+            <small>HỆ THỐNG QUẢN LÝ XE</small>
           </span>
         </Link>
         <nav className="public-nav" aria-label="Điều hướng">
           <a href="#vehicles">Đội xe</a>
+          <a href="#drivers">Tài xế</a>
           <a href="#history">Bàn giao</a>
           <a href="#expenses">Chi phí</a>
         </nav>
         <div className="public-actions">
+          <PwaInstallButton />
           <Link className="button button-primary public-admin-link" href="/admin">
             Quản trị <span aria-hidden="true">↗</span>
           </Link>
@@ -28,10 +32,17 @@ export default function HomePage() {
       </header>
 
       <main className="public-main">
-        <section className="fleet-hero">
+        <section className="fleet-hero" id="overview">
           <div className="fleet-hero-copy">
+            <div className="hero-brand-lockup">
+              <BrandMark className="hero-brand-mark" />
+              <span>
+                <strong>Hữu Tâm</strong>
+                <small>HỆ THỐNG QUẢN LÝ XE</small>
+              </span>
+            </div>
             <p className="hero-eyebrow"><span aria-hidden="true" /> CỔNG THÔNG TIN ĐỘI XE</p>
-            <h1>Vận hành <em>rõ ràng.</em><br />Mỗi chuyến đi an tâm.</h1>
+            <h1>Quản lý phương tiện,<br /><em>vận hành an tâm.</em></h1>
             <p className="hero-description">
               Thông tin phương tiện, lịch sử bàn giao và chi phí vận hành của Hữu Tâm,
               được cập nhật từ dữ liệu hệ thống.
@@ -63,6 +74,12 @@ export default function HomePage() {
         <span>Dữ liệu hiển thị theo thời điểm truy cập.</span>
         <Link href="/admin">Đăng nhập quản trị <span aria-hidden="true">↗</span></Link>
       </footer>
+      <nav className="mobile-tabbar public-tabbar" aria-label="Điều hướng nhanh">
+        <a href="#overview"><span aria-hidden="true">⌂</span><small>Tổng quan</small></a>
+        <a href="#vehicles"><span aria-hidden="true">▰</span><small>Phương tiện</small></a>
+        <a href="#drivers"><span aria-hidden="true">♙</span><small>Tài xế</small></a>
+        <a href="#expenses"><span aria-hidden="true">₫</span><small>Chi phí</small></a>
+      </nav>
     </div>
   );
 }

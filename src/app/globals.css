@@ -2,17 +2,17 @@
 
 :root {
   color-scheme: light;
-  --ink: #1c2a35;
-  --ink-soft: #44535d;
-  --muted: #77838a;
-  --line: #e4e6e3;
-  --paper: #f3f4f0;
+  --ink: #1c2b3c;
+  --ink-soft: #46596f;
+  --muted: #77879a;
+  --line: #e1e8f1;
+  --paper: #f3f6fb;
   --surface: #ffffff;
-  --navy: #183746;
-  --navy-deep: #142f3c;
-  --teal: #4b817b;
-  --teal-pale: #e8f1ed;
-  --amber: #c4934e;
+  --navy: #173a67;
+  --navy-deep: #102a4b;
+  --teal: #2161c2;
+  --teal-pale: #eaf2ff;
+  --amber: #cda451;
   --red: #a64c43;
   --shadow: 0 16px 40px rgb(26 42 48 / 6%);
 }
@@ -1994,5 +1994,1003 @@ select:focus-visible {
 
   .public-section {
     padding: 14px;
+  }
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.manager-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 17px 20px;
+  color: #eaf1fa;
+  background: linear-gradient(180deg, #102b4b, #0d223c);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 9px 28px;
+}
+
+.sidebar-brand-mark {
+  width: 54px;
+  height: 39px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.sidebar-brand strong,
+.sidebar-brand small {
+  display: block;
+}
+
+.sidebar-brand strong {
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+}
+
+.sidebar-brand small {
+  margin-top: 5px;
+  color: #a9bad0;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.sidebar-label {
+  margin: 8px 11px 10px;
+  color: #8197b2;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 5px;
+}
+
+.sidebar-nav a,
+.sidebar-public-link {
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  color: #bdcadd;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a:focus-visible {
+  color: #fff;
+  background: rgb(255 255 255 / 9%);
+}
+
+.sidebar-nav a:first-child {
+  color: #fff;
+  background: #2161c2;
+}
+
+.sidebar-nav a span {
+  width: 20px;
+  color: #d6b36e;
+  font-size: 17px;
+  text-align: center;
+}
+
+.sidebar-public-link {
+  margin-top: auto;
+  color: #d9e3f0;
+  border-top: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 0;
+  padding-top: 18px;
+}
+
+.app-main {
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main > .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  min-height: 70px;
+  padding: 0 34px;
+  background: rgb(255 255 255 / 95%);
+  border-bottom-color: #e5ebf3;
+  backdrop-filter: blur(14px);
+}
+
+.app-main .topbar-brand {
+  display: none;
+}
+
+.topbar-brand-mark {
+  width: 38px;
+  height: 34px;
+  color: var(--teal);
+}
+
+.app-main .topbar-actions {
+  width: 100%;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.user-avatar {
+  color: #1c55a0;
+  background: #eaf2ff;
+  border-color: #d8e6fa;
+}
+
+.app-main .workspace {
+  width: min(100% - 64px, 1420px);
+  padding: 34px 0 48px;
+}
+
+.app-main .metric-card,
+.app-main .panel {
+  border-color: #e5ebf3;
+  border-radius: 10px;
+  box-shadow: 0 5px 18px rgb(22 51 84 / 4%);
+}
+
+.app-main .metric-primary {
+  background: linear-gradient(145deg, #2569ca, #174c9a);
+  border-color: #2161c2;
+}
+
+.app-main .button-primary {
+  background: linear-gradient(110deg, #2366c6, #1753a8);
+}
+
+.app-main .button-primary:hover {
+  background: #174b98;
+}
+
+.app-main .workspace section[id],
+.app-main .workspace .panel[id] {
+  scroll-margin-top: 88px;
+}
+
+.driver-management-row {
+  display: grid;
+  grid-template-columns: 42px minmax(145px, 0.75fr) minmax(300px, 1.4fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 12px 0;
+  border-top: 1px solid #edf1f6;
+}
+
+.driver-initial {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #1f5bb0;
+  background: #e8f0fc;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.driver-management-details {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+
+.driver-management-details small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.driver-edit-form {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 130px auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.driver-edit-form input,
+.driver-edit-form select {
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 9px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #dfe6ef;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.driver-status-active {
+  color: #1f6b49;
+  background: #e5f4eb;
+}
+
+.driver-status-inactive {
+  color: #725e43;
+  background: #f3efe7;
+}
+
+.public-driver-section {
+  margin-top: 15px;
+}
+
+.public-driver-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.public-driver-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  background: #f7f9fc;
+  border: 1px solid #e8edf4;
+  border-radius: 8px;
+}
+
+.public-driver-card > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.public-driver-card strong,
+.public-driver-card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-driver-card strong {
+  color: #223b5b;
+  font-size: 12px;
+}
+
+.public-driver-card small {
+  margin-top: 5px;
+  color: #74849a;
+  font-size: 9px;
+}
+
+.driver-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  background: #4ab47d;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #e1f3e8;
+}
+
+.public-brand-mark {
+  width: 43px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.hero-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 27px;
+}
+
+.hero-brand-mark {
+  width: 82px;
+  height: 53px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+}
+
+.hero-brand-lockup strong,
+.hero-brand-lockup small {
+  display: block;
+}
+
+.hero-brand-lockup strong {
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+}
+
+.hero-brand-lockup small {
+  margin-top: 4px;
+  color: #d5b66f;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+.fleet-hero .hero-eyebrow {
+  margin-bottom: 16px;
+}
+
+.fleet-hero h1 {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(32px, 4vw, 49px);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.fleet-hero h1 em {
+  color: #d7b76f;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.public-shell {
+  background: #f3f6fb;
+}
+
+.public-header {
+  min-height: 76px;
+}
+
+.public-brand strong {
+  color: #193857;
+}
+
+.public-nav a {
+  color: #536a84;
+}
+
+.install-app-button {
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  color: #1e58a8;
+  background: #eef4fd;
+  border: 1px solid #dce8f8;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.install-app-button:hover {
+  background: #e3eefc;
+}
+
+.install-app-button > span:first-child {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.install-dialog-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(9 26 48 / 55%);
+}
+
+.install-dialog {
+  position: relative;
+  width: min(100%, 410px);
+  padding: 28px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #e4ebf4;
+  border-radius: 15px;
+  box-shadow: 0 25px 70px rgb(0 0 0 / 22%);
+}
+
+.install-dialog h2 {
+  margin: 7px 0 15px;
+  color: #1a3b63;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.install-dialog ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 21px;
+  color: #596c82;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.install-dialog-close {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  color: #65768b;
+  background: #f1f5fa;
+  border: 0;
+  border-radius: 50%;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.mobile-tabbar {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .driver-management-row {
+    grid-template-columns: 40px minmax(115px, 0.7fr) minmax(250px, 1.3fr);
+    gap: 9px;
+  }
+
+  .driver-edit-form {
+    grid-template-columns: minmax(80px, 1fr) 112px auto;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    background: #f3f6fb;
+  }
+
+  .app-shell {
+    display: block;
+    min-height: 100dvh;
+  }
+
+  .manager-sidebar {
+    display: none;
+  }
+
+  .app-main {
+    min-height: 100dvh;
+  }
+
+  .app-main > .topbar {
+    position: sticky;
+    min-height: 62px;
+    padding: 0 14px;
+  }
+
+  .app-main .topbar-brand {
+    display: flex;
+    gap: 8px;
+  }
+
+  .app-main .topbar-brand strong {
+    font-size: 16px;
+  }
+
+  .app-main .topbar-brand small {
+    font-size: 7px;
+  }
+
+  .app-main .topbar-actions {
+    width: auto;
+    gap: 7px;
+  }
+
+  .app-main .user-chip {
+    display: none;
+  }
+
+  .app-main .topbar-actions > form .button {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .app-main .install-app-button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .app-main .workspace {
+    width: auto;
+    padding: 24px 14px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .app-main .page-heading {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .app-main .page-heading h1 {
+    font-size: 28px;
+  }
+
+  .app-main .page-heading .text-muted {
+    font-size: 12px;
+  }
+
+  .app-main .date-stamp {
+    padding: 7px;
+    font-size: 9px;
+  }
+
+  .app-main .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .app-main .metric-card {
+    min-height: 108px;
+    padding: 13px;
+  }
+
+  .app-main .metric-card > strong {
+    font-size: 29px;
+  }
+
+  .app-main .metric-card > .metric-money {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+
+  .app-main .metric-label {
+    font-size: 9px;
+  }
+
+  .app-main .metric-footnote {
+    font-size: 8px;
+  }
+
+  .app-main .content-grid,
+  .app-main .content-grid.lower-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    margin-top: 11px;
+  }
+
+  .app-main .panel {
+    padding: 15px;
+  }
+
+  .app-main .panel h2 {
+    font-size: 19px;
+  }
+
+  .app-main .vehicle-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 13px 0;
+  }
+
+  .app-main .vehicle-assignment {
+    grid-column: 1 / -1;
+  }
+
+  .app-main .assignment-form {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .app-main .assignment-form select {
+    min-height: 42px;
+    font-size: 12px;
+  }
+
+  .app-main .assignment-form .button {
+    min-height: 42px;
+  }
+
+  .driver-management-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 7px 10px;
+    padding: 12px 0;
+  }
+
+  .driver-management-row > .driver-initial {
+    grid-row: span 2;
+  }
+
+  .driver-management-details {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .driver-management-details small {
+    text-align: right;
+  }
+
+  .driver-edit-form {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) 118px auto;
+  }
+
+  .app-main .table-scroll {
+    margin: 0 -3px;
+  }
+
+  .app-main .data-note {
+    font-size: 10px;
+  }
+
+  .app-main .app-footer {
+    display: none;
+  }
+
+  .public-shell {
+    min-height: 100dvh;
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+
+  .public-header {
+    width: 100%;
+    min-height: 62px;
+    gap: 8px;
+    padding: 0 13px;
+    background: #fff;
+    border-bottom: 1px solid #e7edf5;
+  }
+
+  .public-brand {
+    gap: 7px;
+  }
+
+  .public-brand-mark {
+    width: 38px;
+    height: 26px;
+  }
+
+  .public-brand strong {
+    font-size: 15px;
+  }
+
+  .public-brand small {
+    font-size: 6px;
+  }
+
+  .public-nav {
+    display: none;
+  }
+
+  .public-actions {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .install-app-button {
+    min-height: 34px;
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .public-admin-link {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .public-main {
+    width: 100%;
+    padding: 10px 12px 20px;
+  }
+
+  .fleet-hero {
+    min-height: 0;
+    display: block;
+    padding: 23px 20px 21px;
+    background:
+      radial-gradient(ellipse at 92% 10%, rgb(91 151 242 / 38%), transparent 35%),
+      linear-gradient(145deg, #2168ca 0%, #174e9e 100%);
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgb(25 79 151 / 20%);
+  }
+
+  .hero-brand-lockup {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .hero-brand-mark {
+    width: 56px;
+    height: 37px;
+    border-radius: 4px;
+  }
+
+  .hero-brand-lockup strong {
+    font-size: 21px;
+  }
+
+  .hero-brand-lockup small {
+    color: #d9e8ff;
+    font-size: 7px;
+  }
+
+  .fleet-hero .hero-eyebrow {
+    margin-bottom: 11px;
+    color: #d4e4ff;
+    font-size: 8px;
+  }
+
+  .fleet-hero .hero-eyebrow > span {
+    background: #f2c96f;
+    box-shadow: 0 0 0 4px rgb(242 201 111 / 18%);
+  }
+
+  .fleet-hero h1 {
+    font-size: clamp(27px, 7.5vw, 36px);
+    line-height: 1.16;
+  }
+
+  .fleet-hero h1 em {
+    color: #f4d184;
+  }
+
+  .hero-description {
+    margin: 12px 0 15px;
+    color: rgb(255 255 255 / 82%);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .hero-cta {
+    min-height: 38px;
+    gap: 9px;
+    padding: 0 12px;
+    color: #174b92;
+    background: #fff;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  .fleet-hero-art {
+    display: none;
+  }
+
+  .public-notice {
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 9px;
+  }
+
+  .public-notice p {
+    font-size: 9px;
+  }
+
+  .public-metrics {
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .public-metric {
+    min-height: 91px;
+    padding: 12px;
+    border-color: #e3eaf3;
+    border-radius: 10px;
+    box-shadow: 0 3px 11px rgb(22 51 84 / 4%);
+  }
+
+  .public-metric > span {
+    font-size: 7px;
+  }
+
+  .public-metric > strong {
+    color: #1c4f91;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 24px;
+    font-weight: 750;
+  }
+
+  .public-metric > small {
+    font-size: 8px;
+  }
+
+  .public-metric-highlight {
+    background: #eaf2ff;
+    border-color: #dce9fa;
+  }
+
+  .public-metric-highlight > strong {
+    font-size: clamp(14px, 4vw, 18px);
+  }
+
+  .public-section {
+    padding: 15px;
+    border-color: #e3eaf3;
+    border-radius: 11px;
+    box-shadow: 0 3px 12px rgb(22 51 84 / 4%);
+  }
+
+  .public-section + .public-section,
+  .public-data-grid {
+    margin-top: 10px;
+  }
+
+  .public-section-heading {
+    margin-bottom: 13px;
+  }
+
+  .public-section-heading h2 {
+    color: #1c3e66;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .public-section-heading .section-eyebrow {
+    color: #6580a0;
+    font-size: 8px;
+  }
+
+  .public-vehicle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .public-vehicle-card {
+    padding: 11px;
+    background: #fbfcfe;
+    border-color: #e8edf4;
+    border-radius: 9px;
+  }
+
+  .public-vehicle-card .vehicle-subtitle {
+    margin-top: 11px;
+  }
+
+  .public-plate {
+    font-size: 16px;
+  }
+
+  .public-vehicle-details {
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .public-vehicle-details strong {
+    font-size: 9px;
+  }
+
+  .public-driver-grid {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .public-driver-card {
+    padding: 10px;
+  }
+
+  .public-data-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .public-table {
+    min-width: 650px;
+  }
+
+  .public-footer {
+    display: none;
+  }
+
+  .mobile-tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+    background: rgb(255 255 255 / 96%);
+    border-top: 1px solid #e2e9f2;
+    box-shadow: 0 -6px 20px rgb(16 42 75 / 6%);
+    backdrop-filter: blur(16px);
+  }
+
+  .mobile-tabbar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 3px;
+    color: #73849a;
+    border-radius: 8px;
+  }
+
+  .mobile-tabbar a:active {
+    background: #edf4ff;
+  }
+
+  .mobile-tabbar a > span {
+    color: #71849e;
+    font-size: 19px;
+    line-height: 1;
+  }
+
+  .mobile-tabbar a > small {
+    font-size: 8px;
+    font-weight: 650;
+  }
+
+  .mobile-tabbar a:first-child {
+    color: #1e5cb2;
+  }
+
+  .mobile-tabbar a:first-child > span {
+    color: #2161c2;
+  }
+}
+
+@media (max-width: 390px) {
+  .app-main .workspace {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .app-main .topbar {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .app-main .topbar-brand small {
+    display: none;
+  }
+
+  .app-main .install-app-button > span:last-child {
+    display: none;
+  }
+
+  .driver-edit-form {
+    grid-template-columns: minmax(0, 1fr) 103px auto;
+    gap: 5px;
+  }
+
+  .driver-edit-form .button {
+    padding: 0 8px;
+  }
+
+  .public-header {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .public-brand small {
+    display: none;
+  }
+
+  .public-main {
+    padding-right: 9px;
+    padding-left: 9px;
   }
 }

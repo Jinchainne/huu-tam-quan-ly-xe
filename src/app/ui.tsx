@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { signOutAction } from "./actions";
 import type { ReactNode } from "react";
+import { BrandMark } from "./brand-mark";
+import { PwaInstallButton } from "./pwa-install-button";
 
 export function DashboardShell({
   displayName,
@@ -11,37 +13,63 @@ export function DashboardShell({
 }) {
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <Link className="topbar-brand" href="/manager">
-          <span className="brand-mark brand-mark-small" aria-hidden="true">HT</span>
+      <aside className="manager-sidebar">
+        <Link className="sidebar-brand" href="/manager">
+          <BrandMark className="sidebar-brand-mark" />
           <span>
             <strong>Hữu Tâm</strong>
-            <small>QUẢN LÝ ĐỘI XE</small>
+            <small>HỆ THỐNG QUẢN LÝ XE</small>
           </span>
         </Link>
-        <Link className="shell-public-link" href="/">
-          Trang xem đội xe <span aria-hidden="true">↗</span>
+        <p className="sidebar-label">MENU QUẢN LÝ</p>
+        <nav className="sidebar-nav" aria-label="Điều hướng quản trị">
+          <a href="#overview"><span aria-hidden="true">⌂</span>Tổng quan</a>
+          <a href="#vehicles"><span aria-hidden="true">▰</span>Phương tiện</a>
+          <a href="#drivers"><span aria-hidden="true">♙</span>Tài xế</a>
+          <a href="#history"><span aria-hidden="true">◷</span>Bàn giao</a>
+          <a href="#expenses"><span aria-hidden="true">₫</span>Chi phí</a>
+        </nav>
+        <Link className="sidebar-public-link" href="/">
+          <span aria-hidden="true">↗</span> Trang xem nhân viên
         </Link>
-        <div className="topbar-actions">
-          <div className="user-chip">
-            <span className="user-avatar" aria-hidden="true">
-              {displayName.trim().charAt(0).toUpperCase()}
+      </aside>
+      <div className="app-main">
+        <header className="topbar">
+          <Link className="topbar-brand" href="/manager">
+            <BrandMark className="topbar-brand-mark" />
+            <span>
+              <strong>Hữu Tâm</strong>
+              <small>QUẢN LÝ ĐỘI XE</small>
             </span>
-            <span className="user-copy">
-              <strong>{displayName}</strong>
-              <small>Quản lý</small>
-            </span>
+          </Link>
+          <div className="topbar-actions">
+            <PwaInstallButton />
+            <div className="user-chip">
+              <span className="user-avatar" aria-hidden="true">
+                {displayName.trim().charAt(0).toUpperCase()}
+              </span>
+              <span className="user-copy">
+                <strong>{displayName}</strong>
+                <small>Quản trị viên</small>
+              </span>
+            </div>
+            <form action={signOutAction}>
+              <button className="button button-quiet button-small">Đăng xuất</button>
+            </form>
           </div>
-          <form action={signOutAction}>
-            <button className="button button-quiet button-small">Đăng xuất</button>
-          </form>
-        </div>
-      </header>
-      <main className="workspace">{children}</main>
-      <footer className="app-footer">
-        <span>Hữu Tâm</span>
-        <span>Hệ thống quản lý phương tiện nội bộ</span>
-      </footer>
+        </header>
+        <main className="workspace">{children}</main>
+        <footer className="app-footer">
+          <span>Hữu Tâm</span>
+          <span>Hệ thống quản lý phương tiện nội bộ</span>
+        </footer>
+      </div>
+      <nav className="mobile-tabbar" aria-label="Điều hướng nhanh">
+        <a href="#overview"><span aria-hidden="true">⌂</span><small>Tổng quan</small></a>
+        <a href="#vehicles"><span aria-hidden="true">▰</span><small>Xe</small></a>
+        <a href="#drivers"><span aria-hidden="true">♙</span><small>Tài xế</small></a>
+        <a href="#expenses"><span aria-hidden="true">₫</span><small>Chi phí</small></a>
+      </nav>
     </div>
   );
 }
@@ -76,8 +104,12 @@ export function Notice({ message }: { message?: string }) {
     "duplicate-plate",
     "invalid-assignment",
     "invalid-expense",
+    "invalid-driver",
+    "duplicate-driver",
     "data-conflict",
     "vehicle-not-found",
+    "driver-not-found",
+    "driver-already-assigned",
   ]);
   const labels: Record<string, string> = {
     "invalid-vehicle": "Thông tin xe chưa hợp lệ. Vui lòng kiểm tra lại.",
@@ -87,6 +119,13 @@ export function Notice({ message }: { message?: string }) {
     "assignment-saved": "Đã cập nhật phân công xe.",
     "invalid-expense": "Thông tin chi phí chưa hợp lệ.",
     "expense-saved": "Đã ghi nhận chi phí.",
+    "invalid-driver": "Tên tài xế chưa hợp lệ.",
+    "duplicate-driver": "Tên tài xế này đã có trong danh sách.",
+    "driver-saved": "Đã thêm tài xế.",
+    "driver-updated": "Đã cập nhật thông tin tài xế.",
+    "driver-not-found": "Không tìm thấy tài xế. Hãy tải lại trang.",
+    "driver-already-assigned":
+      "Tài xế đang được giao xe khác. Hãy kết thúc lượt bàn giao hiện tại trước.",
     "data-conflict": "Dữ liệu vừa thay đổi ở phiên khác. Hãy tải lại trang rồi thử lại.",
     "vehicle-not-found": "Không tìm thấy phương tiện cần cập nhật.",
   };

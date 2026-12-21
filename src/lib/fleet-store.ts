@@ -6,6 +6,7 @@ import {
   list,
   put,
 } from "@vercel/blob";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { FleetData } from "./fleet-types";
 
@@ -20,9 +21,16 @@ const vehicleSchema = z.object({
   odometer_km: z.number().int().nonnegative().nullable(),
 });
 
+const driverSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(100),
+  status: z.enum(["active", "inactive"]),
+});
+
 const assignmentSchema = z.object({
   id: z.string().min(1),
   vehicle_id: z.string().min(1),
+  driver_id: z.string().nullable().default(null),
   driver_name: z.string().min(1).max(100),
   started_at: z.iso.datetime(),
   ended_at: z.iso.datetime().nullable(),
@@ -54,6 +62,7 @@ const expenseSchema = z.object({
 
 const fleetDataSchema = z.object({
   vehicles: z.array(vehicleSchema),
+  drivers: z.array(driverSchema).default([]),
   assignments: z.array(assignmentSchema),
   expenses: z.array(expenseSchema),
 });
@@ -70,9 +79,17 @@ function createInitialFleetData(): FleetData {
       status: "unknown",
       odometer_km: null,
     })),
+    drivers: [],
     assignments: [],
     expenses: [],
   };
+}
+
+export class FleetDriverAlreadyAssignedError extends Error {
+  constructor() {
+    super("Tài xế đang được giao phương tiện khác. Hãy kết thúc lượt bàn giao hiện tại trước.");
+    this.name = "FleetDriverAlreadyAssignedError";
+  }
 }
 
 export function isFleetStorageConfigured() {
@@ -80,6 +97,51 @@ export function isFleetStorageConfigured() {
     process.env.BLOB_READ_WRITE_TOKEN ||
       (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN),
   );
+}
+
+export class DuplicateDriverNameError extends Error {
+  constructor() {
+    super("Tên tài xế này đã có trong danh sách.");
+    this.name = "DuplicateDriverNameError";
+  }
+}
+
+export class FleetDriverNotFoundError extends Error {
+  constructor() {
+    super("Không tìm thấy tài xế cần cập nhật.");
+    this.name = "FleetDriverNotFoundError";
+  }
+}
+
+function migrateLegacyDrivers(data: FleetData): FleetData {
+  const drivers = [...data.drivers];
+  const driverByName = new Map(
+    drivers.map((driver) => [driver.name.trim().toLocaleLowerCase("vi-VN"), driver]),
+  );
+  const assignments = data.assignments.map((assignment) => {
+    if (assignment.driver_id) return assignment;
+
+    const key = assignment.driver_name.trim().toLocaleLowerCase("vi-VN");
+    let driver = driverByName.get(key);
+    if (!driver) {
+      const isCurrentlyAssigned = data.assignments.some(
+        (item) =>
+          item.driver_name.trim().toLocaleLowerCase("vi-VN") === key &&
+          item.ended_at === null,
+      );
+      driver = {
+        id: `legacy-${createHash("sha256").update(key).digest("hex").slice(0, 24)}`,
+        name: assignment.driver_name.trim(),
+        status: isCurrentlyAssigned ? "active" : "inactive",
+      };
+      driverByName.set(key, driver);
+      drivers.push(driver);
+    }
+
+    return { ...assignment, driver_id: driver.id };
+  });
+
+  return { ...data, drivers, assignments };
 }
 
 async function readSnapshot() {
@@ -109,7 +171,7 @@ async function readSnapshot() {
     throw new Error("Tệp dữ liệu đội xe trên Vercel Blob không đúng cấu trúc.");
   }
 
-  return { data: parsed.data, etag: existing.etag };
+  return { data: migrateLegacyDrivers(parsed.data), etag: existing.etag };
 }
 
 export async function getFleetData() {
