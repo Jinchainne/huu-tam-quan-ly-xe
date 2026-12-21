@@ -25,7 +25,6 @@ async function ManagerDashboard({
 }: {
   searchParams: Promise<{ notice?: string }>;
 }) {
-  await requireAdmin();
   const data = await getFleetData();
   const today = todayInVietnam();
   const monthStart = `${today.slice(0, 7)}-01`;
@@ -227,11 +226,13 @@ async function ManagerDashboard({
   );
 }
 
-export default function ManagerPage({
+export default async function ManagerPage({
   searchParams,
 }: {
   searchParams: Promise<{ notice?: string }>;
 }) {
+  await requireAdmin();
+
   return (
     <Suspense fallback={<main className="workspace">Đang tải khu quản trị…</main>}>
       <ManagerDashboard searchParams={searchParams} />
