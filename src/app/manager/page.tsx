@@ -8,6 +8,12 @@ import {
   createDriverAction,
   createExpenseAction,
   createVehicleAction,
+  deleteAssignmentAction,
+  deleteDriverAction,
+  deleteExpenseAction,
+  deleteVehicleAction,
+  updateExpenseAction,
+  updateVehicleAction,
   updateDriverAction,
 } from "../actions";
 import {
@@ -154,6 +160,26 @@ async function ManagerDashboard({
                       </select>
                       <button className="button button-outline button-small">Cập nhật</button>
                     </form>
+                    <details className="record-actions">
+                      <summary>Sửa / xóa xe</summary>
+                      <form action={updateVehicleAction} className="stack-form compact-form">
+                        <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                        <label>Biển số xe<input name="plate" required defaultValue={vehicle.plate} /></label>
+                        <label>Tên gọi<input name="name" defaultValue={vehicle.name ?? ""} /></label>
+                        <label>Loại xe<input name="vehicle_type" defaultValue={vehicle.vehicle_type ?? ""} /></label>
+                        <label>Tình trạng
+                          <select name="status" defaultValue={vehicle.status}>
+                            {statuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          </select>
+                        </label>
+                        <label>Số km<input name="odometer_km" inputMode="numeric" defaultValue={vehicle.odometer_km ?? ""} /></label>
+                        <button className="button button-outline button-small">Lưu thay đổi</button>
+                      </form>
+                      <form action={deleteVehicleAction}>
+                        <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                        <button className="button button-danger button-small" formAction={deleteVehicleAction}>Xóa phương tiện</button>
+                      </form>
+                    </details>
                   </article>
                 );
               })}
@@ -240,6 +266,10 @@ async function ManagerDashboard({
                       </select>
                       <button className="button button-outline button-small">Lưu</button>
                     </form>
+                    <form action={deleteDriverAction}>
+                      <input type="hidden" name="driver_id" value={driver.id} />
+                      <button className="button button-danger button-small" formAction={deleteDriverAction}>Xóa</button>
+                    </form>
                   </article>
                 );
               })}
@@ -282,7 +312,7 @@ async function ManagerDashboard({
           {data.assignments.length ? (
             <div className="table-scroll">
               <table className="data-table">
-                <thead><tr><th>Phương tiện</th><th>Tài xế</th><th>Bắt đầu</th><th>Kết thúc</th></tr></thead>
+                <thead><tr><th>Phương tiện</th><th>Tài xế</th><th>Bắt đầu</th><th>Kết thúc</th><th>Thao tác</th></tr></thead>
                 <tbody>
                   {data.assignments.map((assignment) => (
                     <tr key={assignment.id}>
@@ -290,6 +320,12 @@ async function ManagerDashboard({
                       <td>{assignment.driver_name}</td>
                       <td>{formatDateTime(assignment.started_at)}</td>
                       <td>{assignment.ended_at ? formatDateTime(assignment.ended_at) : "Đang giữ xe"}</td>
+                      <td>
+                        <form action={deleteAssignmentAction}>
+                          <input type="hidden" name="assignment_id" value={assignment.id} />
+                          <button className="button button-danger button-small" formAction={deleteAssignmentAction}>Xóa</button>
+                        </form>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -334,6 +370,25 @@ async function ManagerDashboard({
                   <small>{vehicleById.get(expense.vehicle_id)?.plate ?? "Phương tiện"} · {formatDate(expense.expense_date)} · {expenseLabels[expense.category]}</small>
                 </div>
                 <strong className="expense-amount">{formatVnd(expense.amount_vnd)}</strong>
+                <details className="record-actions">
+                  <summary>Sửa / xóa</summary>
+                  <form action={updateExpenseAction} className="stack-form compact-form">
+                    <input type="hidden" name="expense_id" value={expense.id} />
+                    <label>Loại chi phí
+                      <select name="category" defaultValue={expense.category}>
+                        {expenseCategories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                    </label>
+                    <label>Ngày chi<input name="expense_date" type="date" required defaultValue={expense.expense_date} /></label>
+                    <label>Số tiền (VNĐ)<input name="amount_vnd" type="number" min="0" required defaultValue={expense.amount_vnd} /></label>
+                    <label>Ghi chú<input name="description" maxLength={1000} defaultValue={expense.description} /></label>
+                    <button className="button button-outline button-small">Lưu thay đổi</button>
+                  </form>
+                  <form action={deleteExpenseAction}>
+                    <input type="hidden" name="expense_id" value={expense.id} />
+                    <button className="button button-danger button-small" formAction={deleteExpenseAction}>Xóa chi phí</button>
+                  </form>
+                </details>
               </div>
             ))}
           </div>

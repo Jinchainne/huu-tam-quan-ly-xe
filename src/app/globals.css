@@ -783,6 +783,31 @@ select:focus-visible {
   border-top: 1px solid #edf0ed;
 }
 
+.button-danger {
+  border-color: #efb8b8;
+  background: #fff;
+  color: #b42318;
+}
+
+.record-actions {
+  max-width: 280px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.record-actions summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.record-actions form {
+  margin-top: 10px;
+}
+
+.expense-row .record-actions {
+  margin-left: auto;
+}
+
 .expense-row > div {
   min-width: 0;
 }

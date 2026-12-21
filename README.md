@@ -45,10 +45,17 @@ Không commit `.env.local`. Tệp `.env.example` chỉ ghi tên biến và giá 
 
 ## Cài trên điện thoại
 
-- **Android:** mở website bằng Chrome, chạm **Cài ứng dụng** (hoặc chọn **Cài đặt ứng dụng** trong menu trình duyệt).
+- **Android (APK):** cài file APK đã build; ứng dụng mở website production nên cần Internet và dùng chung dữ liệu với web. Để tự build từ thư mục dự án:
+
+  ```powershell
+  cd android
+  .\gradlew.bat assembleDebug
+  ```
+
+  APK được tạo tại `android/app/build/outputs/apk/debug/app-debug.apk`.
 - **iPhone/iPad:** mở website bằng Safari, chạm **Chia sẻ → Thêm vào màn hình chính → Thêm**.
 
-Đây là PWA chạy qua website HTTPS, không cần đưa lên Google Play hoặc App Store.
+APK chỉ cài được trên Android. Trên iPhone/iPad, cài PWA qua Safari như trên; không cần đưa ứng dụng lên Google Play hoặc App Store.
 
 ## Quyền riêng tư
 

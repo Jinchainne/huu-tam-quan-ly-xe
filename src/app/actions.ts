@@ -130,6 +130,95 @@ export async function createVehicleAction(formData: FormData) {
   redirect("/manager?notice=vehicle-saved");
 }
 
+export async function updateVehicleAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = z
+    .object({
+      vehicle_id: z.string().min(1).max(100),
+      plate: z.string().trim().min(4).max(20),
+      name: z.string().trim().max(100),
+      vehicle_type: z.string().trim().max(80),
+      status: z.enum(["unknown", "active", "maintenance", "inactive"]),
+      odometer_km: z.string(),
+    })
+    .safeParse({
+      vehicle_id: formData.get("vehicle_id"),
+      plate: formData.get("plate"),
+      name: formData.get("name") ?? "",
+      vehicle_type: formData.get("vehicle_type") ?? "",
+      status: formData.get("status"),
+      odometer_km: formData.get("odometer_km") ?? "",
+    });
+
+  if (!parsed.success) redirect("/manager?notice=invalid-vehicle");
+  const plate = parsed.data.plate.replace(/[\s-]/g, "").toUpperCase();
+  const odometer = parsed.data.odometer_km ? Number(parsed.data.odometer_km) : null;
+  if (
+    plate.length < 4 ||
+    plate.length > 20 ||
+    (odometer !== null && (!Number.isSafeInteger(odometer) || odometer < 0))
+  ) {
+    redirect("/manager?notice=invalid-vehicle");
+  }
+
+  await updateFleetData((current) => {
+    if (!current.vehicles.some((vehicle) => vehicle.id === parsed.data.vehicle_id)) {
+      throw new FleetRecordNotFoundError();
+    }
+    if (
+      current.vehicles.some(
+        (vehicle) => vehicle.id !== parsed.data.vehicle_id && vehicle.plate === plate,
+      )
+    ) {
+      throw new DuplicatePlateError();
+    }
+
+    return {
+      ...current,
+      vehicles: current.vehicles
+        .map((vehicle) =>
+          vehicle.id === parsed.data.vehicle_id
+            ? {
+                ...vehicle,
+                plate,
+                name: parsed.data.name || null,
+                vehicle_type: parsed.data.vehicle_type || null,
+                status: parsed.data.status,
+                odometer_km: odometer,
+              }
+            : vehicle,
+        )
+        .sort((left, right) => left.plate.localeCompare(right.plate)),
+    };
+  }).catch(handleFleetMutationError);
+
+  revalidateFleetPages();
+  redirect("/manager?notice=vehicle-updated");
+}
+
+export async function deleteVehicleAction(formData: FormData) {
+  await requireAdmin();
+  const vehicleId = z.string().min(1).max(100).safeParse(formData.get("vehicle_id"));
+  if (!vehicleId.success) redirect("/manager?notice=vehicle-not-found");
+
+  await updateFleetData((current) => {
+    if (!current.vehicles.some((vehicle) => vehicle.id === vehicleId.data)) {
+      throw new FleetRecordNotFoundError();
+    }
+    return {
+      ...current,
+      vehicles: current.vehicles.filter((vehicle) => vehicle.id !== vehicleId.data),
+      assignments: current.assignments.filter(
+        (assignment) => assignment.vehicle_id !== vehicleId.data,
+      ),
+      expenses: current.expenses.filter((expense) => expense.vehicle_id !== vehicleId.data),
+    };
+  }).catch(handleFleetMutationError);
+
+  revalidateFleetPages();
+  redirect("/manager?notice=vehicle-deleted");
+}
+
 export async function createDriverAction(formData: FormData) {
   await requireAdmin();
   const parsed = z
@@ -227,6 +316,28 @@ export async function updateDriverAction(formData: FormData) {
 
   revalidateFleetPages();
   redirect("/manager?notice=driver-updated");
+}
+
+export async function deleteDriverAction(formData: FormData) {
+  await requireAdmin();
+  const driverId = z.string().min(1).max(100).safeParse(formData.get("driver_id"));
+  if (!driverId.success) redirect("/manager?notice=driver-not-found");
+
+  await updateFleetData((current) => {
+    if (!current.drivers.some((driver) => driver.id === driverId.data)) {
+      throw new FleetDriverNotFoundError();
+    }
+    return {
+      ...current,
+      drivers: current.drivers.filter((driver) => driver.id !== driverId.data),
+      assignments: current.assignments.filter(
+        (assignment) => assignment.driver_id !== driverId.data,
+      ),
+    };
+  }).catch(handleFleetMutationError);
+
+  revalidateFleetPages();
+  redirect("/manager?notice=driver-deleted");
 }
 
 export async function assignVehicleAction(formData: FormData) {
@@ -375,4 +486,84 @@ export async function createExpenseAction(formData: FormData) {
 
   revalidateFleetPages();
   redirect("/manager?notice=expense-saved");
+}
+
+export async function updateExpenseAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = z
+    .object({
+      expense_id: z.string().min(1).max(100),
+      category: z.enum([
+        "fuel",
+        "charge",
+        "battery_rental",
+        "maintenance",
+        "parts",
+        "insurance",
+        "inspection",
+        "road_fee",
+        "other",
+      ]),
+      expense_date: z.iso.date(),
+      amount_vnd: z.string().regex(/^\d{1,12}$/),
+      description: z.string().trim().max(1000),
+    })
+    .safeParse({
+      expense_id: formData.get("expense_id"),
+      category: formData.get("category"),
+      expense_date: formData.get("expense_date"),
+      amount_vnd: formData.get("amount_vnd"),
+      description: formData.get("description") ?? "",
+    });
+  if (!parsed.success) redirect("/manager?notice=invalid-expense");
+  const amount = Number(parsed.data.amount_vnd);
+  if (!Number.isSafeInteger(amount)) redirect("/manager?notice=invalid-expense");
+
+  await updateFleetData((current) => ({
+    ...current,
+    expenses: current.expenses.map((expense) =>
+      expense.id === parsed.data.expense_id
+        ? {
+            ...expense,
+            category: parsed.data.category,
+            expense_date: parsed.data.expense_date,
+            amount_vnd: amount,
+            description: parsed.data.description,
+          }
+        : expense,
+    ),
+  }));
+
+  revalidateFleetPages();
+  redirect("/manager?notice=expense-updated");
+}
+
+export async function deleteExpenseAction(formData: FormData) {
+  await requireAdmin();
+  const expenseId = z.string().min(1).max(100).safeParse(formData.get("expense_id"));
+  if (!expenseId.success) redirect("/manager?notice=invalid-expense");
+
+  await updateFleetData((current) => ({
+    ...current,
+    expenses: current.expenses.filter((expense) => expense.id !== expenseId.data),
+  }));
+
+  revalidateFleetPages();
+  redirect("/manager?notice=expense-deleted");
+}
+
+export async function deleteAssignmentAction(formData: FormData) {
+  await requireAdmin();
+  const assignmentId = z.string().min(1).max(100).safeParse(formData.get("assignment_id"));
+  if (!assignmentId.success) redirect("/manager?notice=assignment-not-found");
+
+  await updateFleetData((current) => ({
+    ...current,
+    assignments: current.assignments.filter(
+      (assignment) => assignment.id !== assignmentId.data,
+    ),
+  }));
+
+  revalidateFleetPages();
+  redirect("/manager?notice=assignment-deleted");
 }
