@@ -5,11 +5,12 @@ import { signInAction, type FormState } from "./actions";
 
 const initialState: FormState = {};
 
-export function LoginForm() {
+export function LoginForm({ expectedRole }: { expectedRole?: "manager" | "driver" }) {
   const [state, action, pending] = useActionState(signInAction, initialState);
 
   return (
     <form action={action} className="stack-form">
+      <input type="hidden" name="expected_role" value={expectedRole ?? ""} />
       <label>
         Tên đăng nhập
         <input

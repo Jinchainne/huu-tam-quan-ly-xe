@@ -62,6 +62,26 @@ export type VehicleExpense = {
   created_at: string;
 };
 
+export type PublicVehicle = Pick<
+  Vehicle,
+  "plate" | "name" | "vehicle_type" | "status" | "odometer_km"
+> & { driver_name: string | null };
+
+export type PublicAssignment = Pick<
+  VehicleAssignment,
+  "started_at" | "ended_at" | "note"
+> & { plate: string; driver_name: string };
+
+export type PublicExpense = Pick<
+  VehicleExpense,
+  | "category"
+  | "expense_date"
+  | "amount_vnd"
+  | "odometer_km"
+  | "description"
+  | "due_date"
+> & { plate: string; created_by_name: string };
+
 export type Database = {
   public: {
     Tables: {
@@ -113,6 +133,18 @@ export type Database = {
       is_manager: {
         Args: Record<string, never>;
         Returns: boolean;
+      };
+      get_public_vehicles: {
+        Args: Record<string, never>;
+        Returns: PublicVehicle[];
+      };
+      get_public_assignments: {
+        Args: Record<string, never>;
+        Returns: PublicAssignment[];
+      };
+      get_public_expenses: {
+        Args: Record<string, never>;
+        Returns: PublicExpense[];
       };
     };
     Enums: {

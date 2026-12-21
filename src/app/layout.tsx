@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Hữu Tâm | Quản lý đội xe",
-  description: "Hệ thống nội bộ quản lý phương tiện, phân công tài xế và chi phí vận hành Hữu Tâm.",
+  description: "Tra cứu đội xe Hữu Tâm; khu vực quản trị và cập nhật dữ liệu yêu cầu đăng nhập.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

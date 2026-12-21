@@ -21,10 +21,12 @@ export async function signInAction(_previous: FormState, formData: FormData): Pr
     .object({
       username: usernameSchema,
       password: z.string().min(1).max(128),
+      expected_role: z.union([z.literal(""), z.enum(["manager", "driver"])]),
     })
     .safeParse({
       username: formData.get("username"),
       password: formData.get("password"),
+      expected_role: formData.get("expected_role") ?? "",
     });
 
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Thông tin đăng nhập chưa hợp lệ." };
@@ -57,6 +59,10 @@ export async function signInAction(_previous: FormState, formData: FormData): Pr
   if (!profile || !profile.is_active) {
     await supabase.auth.signOut();
     return { error: "Tài khoản chưa được kích hoạt. Hãy liên hệ quản lý." };
+  }
+  if (parsed.data.expected_role && profile.role !== parsed.data.expected_role) {
+    await supabase.auth.signOut();
+    return { error: "Tài khoản không có quyền truy cập khu vực này." };
   }
 
   if (profile.must_change_password) redirect("/change-password");
@@ -92,8 +98,8 @@ export async function changePasswordAction(
   }
 
   const current = await getCurrentProfile();
-  if (!current) redirect("/");
-  if (!current.profile.is_active) redirect("/?status=inactive");
+  if (!current) redirect("/login");
+  if (!current.profile.is_active) redirect("/login?status=inactive");
 
   const { error: passwordError } = await current.supabase.auth.updateUser({
     password: parsed.data.password,

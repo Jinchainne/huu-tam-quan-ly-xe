@@ -1,72 +1,69 @@
-import { redirect } from "next/navigation";
-import { getCurrentProfile } from "@/lib/auth";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
-import { LoginForm } from "./login-form";
+import Link from "next/link";
+import { Suspense } from "react";
+import { PublicFleetData } from "./public-fleet-data";
 
 export const instant = false;
 
-const messages: Record<string, string> = {
-  inactive: "Tài khoản đang bị khóa. Vui lòng liên hệ quản lý.",
-};
-
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
-  const env = getSupabasePublicEnv();
-  if (env) {
-    const current = await getCurrentProfile();
-    if (current?.profile.is_active) {
-      if (current.profile.must_change_password) redirect("/change-password");
-      redirect(current.profile.role === "manager" ? "/manager" : "/driver");
-    }
-  }
-
-  const params = await searchParams;
-
+export default function HomePage() {
   return (
-    <main className="login-page">
-      <section className="login-card">
-        <div className="login-brand-panel">
-          <div className="brand-mark" aria-hidden="true">HT</div>
-          <p className="brand-overline">HỆ THỐNG QUẢN LÝ XE</p>
-          <h1>Hữu Tâm</h1>
-          <p className="brand-description">
-            Quản lý phương tiện, phân công tài xế và theo dõi chi phí vận hành
-            trên một hệ thống.
-          </p>
-          <div className="brand-rule" />
-          <p className="brand-caption">Dành cho đội ngũ quản lý và tài xế</p>
+    <div className="public-shell">
+      <header className="public-header">
+        <Link className="public-brand" href="/" aria-label="Hữu Tâm, trang đội xe">
+          <span className="brand-mark brand-mark-small" aria-hidden="true">HT</span>
+          <span>
+            <strong>Hữu Tâm</strong>
+            <small>ĐỘI XE · THÔNG TIN VẬN HÀNH</small>
+          </span>
+        </Link>
+        <nav className="public-nav" aria-label="Điều hướng">
+          <a href="#vehicles">Đội xe</a>
+          <a href="#history">Bàn giao</a>
+          <a href="#expenses">Chi phí</a>
+        </nav>
+        <div className="public-actions">
+          <Link className="public-login-link" href="/login">Đăng nhập nhân viên</Link>
+          <Link className="button button-primary public-admin-link" href="/admin">
+            Quản trị <span aria-hidden="true">↗</span>
+          </Link>
         </div>
+      </header>
 
-        <div className="login-content">
-          <p className="section-eyebrow">CỔNG ĐĂNG NHẬP NỘI BỘ</p>
-          <h2>Đăng nhập</h2>
-          <p className="text-muted">
-            Sử dụng tài khoản được quản lý cấp. Không cần email cá nhân.
-          </p>
-          {messages[params.status ?? ""] ? (
-            <p className="form-error" role="alert">
-              {messages[params.status ?? ""]}
+      <main className="public-main">
+        <section className="fleet-hero">
+          <div className="fleet-hero-copy">
+            <p className="hero-eyebrow"><span aria-hidden="true" /> CỔNG THÔNG TIN ĐỘI XE</p>
+            <h1>Vận hành <em>rõ ràng.</em><br />Mỗi chuyến đi an tâm.</h1>
+            <p className="hero-description">
+              Thông tin phương tiện, lịch sử bàn giao và chi phí vận hành của Hữu Tâm,
+              được cập nhật từ dữ liệu hệ thống.
             </p>
-          ) : null}
-          {env ? (
-            <LoginForm />
-          ) : (
-            <div className="setup-notice" role="status">
-              <strong>Chưa kết nối dữ liệu</strong>
-              <p>
-                Cấu hình dự án Supabase và các biến môi trường để bật đăng nhập.
-                Hướng dẫn nằm trong README.
-              </p>
+            <a className="hero-cta" href="#vehicles">
+              Khám phá đội xe <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className="fleet-hero-art" aria-hidden="true">
+            <div className="hero-orbit hero-orbit-one" />
+            <div className="hero-orbit hero-orbit-two" />
+            <div className="hero-road">
+              <span className="road-dash" />
+              <span className="road-dash" />
+              <span className="road-dash" />
             </div>
-          )}
-          <p className="login-footnote">
-            Quyền xem và thao tác được phân tách theo vai trò.
-          </p>
-        </div>
-      </section>
-    </main>
+            <div className="hero-art-label"><span>HT</span><small>FLEET<br />OVERVIEW</small></div>
+            <span className="hero-coordinate">10°46&apos;N&nbsp; 106°42&apos;E</span>
+          </div>
+        </section>
+
+        <Suspense fallback={<div className="public-loading" role="status">Đang tải thông tin đội xe…</div>}>
+          <PublicFleetData />
+        </Suspense>
+      </main>
+
+      <footer className="public-footer">
+        <span>HỮU TÂM <i>·</i> ĐỘI XE</span>
+        <span>Dữ liệu hiển thị theo thời điểm truy cập.</span>
+        <Link href="/admin">Đăng nhập quản trị <span aria-hidden="true">↗</span></Link>
+      </footer>
+    </div>
   );
 }

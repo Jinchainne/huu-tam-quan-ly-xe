@@ -25,6 +25,9 @@ export function DashboardShell({
             <small>QUẢN LÝ ĐỘI XE</small>
           </span>
         </Link>
+        <Link className="shell-public-link" href="/">
+          Trang xem đội xe <span aria-hidden="true">↗</span>
+        </Link>
         <div className="topbar-actions">
           <div className="user-chip">
             <span className="user-avatar" aria-hidden="true">

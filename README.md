@@ -7,6 +7,7 @@
 - Tài khoản nội bộ, phân quyền quản lý/tài xế; không có đăng ký công khai.
 - Trang quản lý: xem đội xe, tạo phương tiện và tài khoản tài xế, phân công/thu hồi xe, xem chi phí.
 - Trang tài xế: xem xe được giao, lịch sử phân công và ghi nhận chi phí.
+- Trang đội xe tại `/`: nhân viên có thể xem không cần tài khoản; khu quản trị đăng nhập riêng tại `/admin`.
 - Tài khoản tài xế phải đổi mật khẩu tạm trong lần đăng nhập đầu tiên.
 - Row Level Security giới hạn dữ liệu theo vai trò và phân công.
 - Migration khởi tạo năm biển số đã được cung cấp. Loại xe, số km, người lái và lịch sử hoạt động để trống cho đến khi có dữ liệu thật.
@@ -34,8 +35,9 @@ npm run build
 1. Tạo một dự án Supabase riêng và lưu mật khẩu cơ sở dữ liệu tại nơi an toàn.
 2. Trong **Authentication → Providers / Sign In**, tắt đăng ký công khai. Chỉ quản lý tạo tài khoản tài xế từ ứng dụng.
 3. Trong **SQL Editor**, chạy toàn bộ nội dung migration [`supabase/migrations/20261220150000_huu_tam_fleet.sql`](./supabase/migrations/20261220150000_huu_tam_fleet.sql).
-4. Trong **Authentication → Users**, tạo tài khoản quản lý đầu tiên với email `quanly@account.huutam.invalid`, đặt mật khẩu mạnh và đánh dấu email đã xác nhận nếu được hỏi.
-5. Chạy câu SQL dưới đây, thay `Tên quản lý` bằng tên thật. Bước này chỉ cấp vai trò quản lý cho đúng tài khoản đầu tiên:
+4. Chạy tiếp migration [`supabase/migrations/20261221000000_public_fleet_read.sql`](./supabase/migrations/20261221000000_public_fleet_read.sql). Migration này chỉ mở ba hàm đọc có kiểm soát, không cấp quyền đọc trực tiếp các bảng nghiệp vụ.
+5. Trong **Authentication → Users**, tạo tài khoản quản lý đầu tiên với email `quanly@account.huutam.invalid`, đặt mật khẩu mạnh và đánh dấu email đã xác nhận nếu được hỏi.
+6. Chạy câu SQL dưới đây, thay `Tên quản lý` bằng tên thật. Bước này chỉ cấp vai trò quản lý cho đúng tài khoản đầu tiên:
 
    ```sql
    update public.profiles
@@ -52,9 +54,11 @@ npm run build
    ```
 
    Xác nhận đúng một dòng được cập nhật và kiểm tra hồ sơ trong `public.profiles`. Nếu tạo tài khoản với email khác, dùng chính email đó trong câu SQL và đăng nhập bằng `username` đã đặt.
-6. Lấy Project URL, publishable/anon key và service-role key trong **Project Settings → API**.
-7. Đặt `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` và `SUPABASE_SERVICE_ROLE_KEY` trong `.env.local`. Service-role key chỉ dùng phía máy chủ; tuyệt đối không đưa vào mã frontend, chat, GitHub hay biến có tiền tố `NEXT_PUBLIC_`.
-8. Đăng nhập bằng tên `quanly`, thêm tài xế khi đã có thông tin thật và cấp mật khẩu tạm riêng cho từng người.
+7. Lấy Project URL, publishable/anon key và service-role key trong **Project Settings → API**.
+8. Đặt `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` và `SUPABASE_SERVICE_ROLE_KEY` trong `.env.local`. Service-role key chỉ dùng phía máy chủ; tuyệt đối không đưa vào mã frontend, chat, GitHub hay biến có tiền tố `NEXT_PUBLIC_`.
+9. Đăng nhập tại `/admin` bằng tên `quanly`, thêm tài xế khi đã có thông tin thật và cấp mật khẩu tạm riêng cho từng người.
+
+> **Cảnh báo quyền riêng tư:** `/` là trang công khai. Theo yêu cầu, bất kỳ ai có liên kết đều có thể xem tên tài xế, thông tin xe, lịch sử bàn giao và mọi khoản chi. Không dùng trang này để hiển thị thông tin không được phép công khai; nếu chỉ muốn nhân viên nội bộ xem, cần đặt đăng nhập hoặc giới hạn mạng trước khi triển khai.
 
 Không nhập ODO, loại xe, tên tài xế hoặc giao dịch nếu chưa được xác minh. Năm biển số được seed là `77H25497`, `81H08417`, `81H07551`, `81H05349`, `50H05138`.
 
