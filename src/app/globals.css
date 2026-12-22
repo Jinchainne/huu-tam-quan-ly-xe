@@ -3903,21 +3903,21 @@ select:focus-visible {
   z-index: 20;
   top: 0;
   color: #fff;
-  background: linear-gradient(110deg, #2168ca, #174e9e);
+  background: #1f62d6;
   box-shadow: 0 3px 12px rgb(23 78 158 / 18%);
 }
 
 .mobile-header-line {
-  min-height: 54px;
+  min-height: 49px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 14px 4px;
+  padding: 5px 15px 2px;
 }
 
 .mobile-header-line > strong {
-  font-family: Georgia, "Times New Roman", serif;
   font-size: 18px;
+  font-weight: 750;
 }
 
 .mobile-brand {
@@ -3965,13 +3965,14 @@ select:focus-visible {
 }
 
 .mobile-greeting {
-  min-height: 32px;
+  min-height: 34px;
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 14px 6px;
-  background: rgb(255 255 255 / 8%);
+  padding: 0 15px;
+  background: #174ca8;
   font-size: 10px;
+  font-weight: 650;
 }
 
 .mobile-greeting span {
@@ -4105,12 +4106,20 @@ select:focus-visible {
 }
 
 .mobile-running-list {
-  display: grid;
+  display: flex;
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  scrollbar-width: none;
+}
+
+.mobile-running-list::-webkit-scrollbar {
+  display: none;
 }
 
 .mobile-running-list article {
   min-height: 58px;
+  min-width: 230px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -4338,11 +4347,15 @@ select:focus-visible {
 }
 
 .mobile-create-button {
+  position: fixed;
+  z-index: 31;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  left: 12px;
   width: calc(100% - 24px);
   min-height: 42px;
   display: grid;
   place-items: center;
-  margin: 12px;
+  margin: 0;
   border: 0;
   border-radius: 8px;
   color: #fff;
@@ -4350,6 +4363,10 @@ select:focus-visible {
   font-size: 11px;
   font-weight: 700;
   text-decoration: none;
+}
+
+.assignment-screen {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }
 
 .mobile-login-overlay {
@@ -4558,7 +4575,8 @@ select:focus-visible {
     place-items: center;
     color: #fff;
     border-radius: 50%;
-    font-size: 20px;
+    font-size: 19px;
+    color: #fff;
     line-height: 1;
   }
 
