@@ -397,7 +397,10 @@ async function ManagerDashboard({
         )}
       </RevealSection>
 
-      <p className="data-note">Dữ liệu được lưu bền vững trong Vercel Blob. Nhân viên xem trang công khai; chỉ quản trị viên được cập nhật.</p>
+      <p className="data-note">
+        Hữu Tâm chân thành cảm ơn quý khách hàng đã tin tưởng. Uy tín – Tận tâm – Chu đáo –
+        luôn đồng hành an toàn cùng quý khách.
+      </p>
     </DashboardShell>
   );
 }
