@@ -3947,6 +3947,10 @@ select:focus-visible {
   gap: 6px;
 }
 
+.mobile-header-actions {
+  flex: 0 0 auto;
+}
+
 .mobile-admin-button {
   min-height: 30px;
   display: inline-grid;

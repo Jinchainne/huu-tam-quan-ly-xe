@@ -158,6 +158,15 @@ async function ManagerDashboard({
                             <option key={driver.id} value={driver.id}>{driver.name}</option>
                           ))}
                       </select>
+                      <label>
+                        Công việc / lịch trình
+                        <input
+                          name="note"
+                          maxLength={1000}
+                          defaultValue={assignment?.note ?? ""}
+                          placeholder="Nội dung công việc cần làm"
+                        />
+                      </label>
                       <button className="button button-outline button-small">Cập nhật</button>
                     </form>
                     <details className="record-actions">

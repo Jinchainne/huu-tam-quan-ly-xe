@@ -122,7 +122,7 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
                     <span className={`vehicle-state state-${status.replace(/\s/g, "-")}`}>{status}</span>
                   </div>
                   <div className="mobile-card-line"><span aria-hidden="true">♙</span><span>{assignment?.driver_name || "Chưa cập nhật tài xế"}</span></div>
-                  <div className="mobile-card-line"><span aria-hidden="true">⌖</span><span>{assignment?.note || "Chưa có lịch trình"}</span></div>
+                  <div className="mobile-card-line"><span aria-hidden="true">⌖</span><span>{assignment?.note || "Chưa có công việc"}</span></div>
                 </article>
               );
             })}
@@ -147,7 +147,14 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
                 <BrandMark className="mobile-brand-logo" />
                 <strong>Hữu Tâm</strong>
               </div>
-              <span className="mobile-bell" aria-label="Thông báo">♢</span>
+              <div className="mobile-header-actions">
+                {isAdmin ? (
+                  <a className="mobile-admin-button" href="/manager">Quản trị</a>
+                ) : (
+                  <button className="mobile-admin-button" type="button" onClick={() => setShowAdminLogin(true)}>Quản trị</button>
+                )}
+                <span className="mobile-bell" aria-label="Thông báo">♢</span>
+              </div>
             </div>
             <div className="mobile-greeting"><span>♙</span> Xin chào anh em tài xế</div>
             <p className="mobile-brand-message">
@@ -186,7 +193,11 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
                     return (
                       <article key={vehicle.id}>
                         <span className="running-icon">▰</span>
-                        <div><strong>{formatPlate(vehicle.plate)}</strong><small>{assignment?.driver_name || "Chưa cập nhật tài xế"}</small></div>
+                        <div>
+                          <strong>{formatPlate(vehicle.plate)}</strong>
+                          <small>{assignment?.driver_name || "Chưa cập nhật tài xế"}</small>
+                          <small>{assignment?.note || "Chưa có công việc"}</small>
+                        </div>
                         <span className="running-status">Đang hoạt động</span>
                       </article>
                     );

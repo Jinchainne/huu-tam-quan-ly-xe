@@ -346,10 +346,12 @@ export async function assignVehicleAction(formData: FormData) {
     .object({
       vehicle_id: z.string().min(1).max(100),
       driver_id: z.string().max(100),
+      note: z.string().trim().max(1000),
     })
     .safeParse({
       vehicle_id: formData.get("vehicle_id"),
       driver_id: formData.get("driver_id") ?? "",
+      note: formData.get("note") ?? "",
     });
   if (!parsed.success) redirect("/manager?notice=invalid-assignment");
 
@@ -371,7 +373,22 @@ export async function assignVehicleAction(formData: FormData) {
           )
         : undefined;
       if (parsed.data.driver_id && !driver) throw new FleetDriverNotFoundError();
-      if (active?.driver_id === (driver?.id ?? null)) return current;
+      if (
+        active?.driver_id === (driver?.id ?? null) &&
+        (active.note ?? "") === parsed.data.note
+      ) {
+        return current;
+      }
+      if (active?.driver_id === (driver?.id ?? null)) {
+        return {
+          ...current,
+          assignments: current.assignments.map((assignment) =>
+            assignment.id === active.id
+              ? { ...assignment, note: parsed.data.note || null }
+              : assignment,
+          ),
+        };
+      }
       if (
         driver &&
         current.assignments.some(
@@ -397,7 +414,7 @@ export async function assignVehicleAction(formData: FormData) {
           driver_name: driver.name,
           started_at: now,
           ended_at: null,
-          note: null,
+          note: parsed.data.note || null,
         });
       }
 
