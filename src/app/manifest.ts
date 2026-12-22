@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Hữu Tâm — Quản lý đội xe",
     short_name: "Hữu Tâm",
     description: "Xem đội xe và quản lý phương tiện, tài xế, bàn giao, chi phí.",
-    start_url: "/",
+    start_url: "/mobile",
     scope: "/",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],

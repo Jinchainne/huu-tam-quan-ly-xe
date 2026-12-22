@@ -24,7 +24,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 public final class MainActivity extends Activity {
-    private static final String HOME_URL = "https://nhaxehuutam.vercel.app/";
+    private static final String HOME_URL = "https://nhaxehuutam.vercel.app/mobile";
     private static final String HOME_HOST = "nhaxehuutam.vercel.app";
 
     private WebView webView;
