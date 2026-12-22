@@ -1,11 +1,16 @@
 package com.huutam.fleet;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.Manifest;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -22,6 +27,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.EditText;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://nhaxehuutam.vercel.app/mobile";
@@ -93,7 +99,90 @@ public final class MainActivity extends Activity {
         ));
 
         setContentView(root);
+        ensureGpsConfiguration();
         webView.loadUrl(HOME_URL);
+    }
+
+    private void ensureGpsConfiguration() {
+        SharedPreferences prefs = getSharedPreferences(GpsTrackingService.PREFS_NAME, Context.MODE_PRIVATE);
+        if (!prefs.getString(GpsTrackingService.PREF_SERVER_URL, "").isEmpty()
+                && !prefs.getString(GpsTrackingService.PREF_DEVICE_ID, "").isEmpty()) {
+            requestLocationAndStartGps();
+            return;
+        }
+
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(dp(24), dp(8), dp(24), dp(8));
+        EditText serverUrl = new EditText(this);
+        serverUrl.setHint("Máy chủ: http://IP-VPN:5055");
+        EditText deviceId = new EditText(this);
+        deviceId.setHint("Mã thiết bị Traccar");
+        fields.addView(serverUrl);
+        fields.addView(deviceId);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Cấu hình định vị GPS")
+                .setMessage("Nhập địa chỉ máy chủ trong mạng/VPN và Device identifier đã tạo trong Traccar.")
+                .setView(fields)
+                .setCancelable(true)
+                .setPositiveButton("Bật định vị", (dialog, which) -> {
+                    String server = serverUrl.getText().toString().trim();
+                    String id = deviceId.getText().toString().trim();
+                    if (server.isEmpty() || id.isEmpty()) return;
+                    prefs.edit()
+                            .putString(GpsTrackingService.PREF_SERVER_URL, server)
+                            .putString(GpsTrackingService.PREF_DEVICE_ID, id)
+                            .apply();
+                    requestLocationAndStartGps();
+                })
+                .setNegativeButton("Không phải lúc này", null)
+                .show();
+    }
+
+    private void requestLocationAndStartGps() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    },
+                    4102
+            );
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    4103
+            );
+            return;
+        }
+        startGpsService();
+    }
+
+    private void startGpsService() {
+        Intent intent = new Intent(this, GpsTrackingService.class);
+        intent.setAction(GpsTrackingService.ACTION_START);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent);
+        } else {
+            startService(intent);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (grantResults.length == 0) return;
+        boolean granted = grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (requestCode == 4102 && granted) requestLocationAndStartGps();
+        if (requestCode == 4103 && granted) startGpsService();
     }
 
     private LinearLayout createErrorPanel() {

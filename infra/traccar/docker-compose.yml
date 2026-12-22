@@ -1,0 +1,43 @@
+services:
+  database:
+    image: mysql:lts
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${TRACCAR_DB_ROOT_PASSWORD}"
+      MYSQL_DATABASE: traccar
+      MYSQL_USER: traccar
+      MYSQL_PASSWORD: "${TRACCAR_DB_PASSWORD}"
+    volumes:
+      - traccar_mysql:/var/lib/mysql
+
+  traccar:
+    image: traccar/traccar:latest
+    restart: unless-stopped
+    depends_on:
+      - database
+    environment:
+      CONFIG_USE_ENVIRONMENT_VARIABLES: "true"
+      DATABASE_DRIVER: com.mysql.cj.jdbc.Driver
+      DATABASE_URL: >-
+        jdbc:mysql://database:3306/traccar
+        ?zeroDateTimeBehavior=round
+        &serverTimezone=UTC
+        &allowPublicKeyRetrieval=true
+        &useSSL=false
+        &allowMultiQueries=true
+        &rewriteBatchedStatements=true
+        &autoReconnect=true
+        &useUnicode=yes
+        &characterEncoding=UTF-8
+        &sessionVariables=sql_mode=''
+      DATABASE_USER: traccar
+      DATABASE_PASSWORD: "${TRACCAR_DB_PASSWORD}"
+    ports:
+      - "8082:8082"
+      - "5055:5055"
+    volumes:
+      - traccar_logs:/opt/traccar/logs
+
+volumes:
+  traccar_mysql:
+  traccar_logs:
