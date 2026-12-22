@@ -3889,6 +3889,506 @@ select:focus-visible {
   display: none;
 }
 
+.huutam-mobile-app {
+  --mobile-blue: #2161c2;
+  min-height: 100dvh;
+  color: #243650;
+  background: #f3f6fb;
+  font-family: Arial, Helvetica, sans-serif;
+  padding-bottom: calc(66px + env(safe-area-inset-bottom));
+}
+
+.mobile-main-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  color: #fff;
+  background: linear-gradient(110deg, #2168ca, #174e9e);
+  box-shadow: 0 3px 12px rgb(23 78 158 / 18%);
+}
+
+.mobile-header-line {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 4px;
+}
+
+.mobile-header-line > strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+}
+
+.mobile-header-line > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-admin-button {
+  min-height: 30px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 7px;
+  color: #fff;
+  background: rgb(255 255 255 / 12%);
+  font-size: 10px;
+}
+
+.mobile-bell {
+  font-size: 20px;
+}
+
+.mobile-greeting {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px 6px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 10px;
+}
+
+.mobile-greeting span {
+  font-size: 13px;
+}
+
+.mobile-content {
+  padding: 14px 12px 18px;
+}
+
+.mobile-content h1,
+.mobile-content h2 {
+  margin: 0;
+  color: #25394f;
+  font-size: 13px;
+}
+
+.mobile-content h1 {
+  font-size: 14px;
+}
+
+.mobile-date {
+  margin: 3px 0 12px;
+  color: #758397;
+  font-size: 9px;
+}
+
+.mobile-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.mobile-metrics article {
+  min-height: 82px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px;
+  background: #fff;
+  border: 1px solid #e3e7ec;
+  border-radius: 10px;
+  box-shadow: 0 3px 9px rgb(24 55 88 / 6%);
+}
+
+.metric-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #2161c2;
+  background: #edf4ff;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.metric-icon.active {
+  color: #21a675;
+  background: #eaf8f3;
+}
+
+.metric-icon.money {
+  color: #d69b32;
+  background: #fff5df;
+}
+
+.mobile-metrics article div {
+  min-width: 0;
+  display: grid;
+}
+
+.mobile-metrics small {
+  color: #6f7d91;
+  font-size: 8px;
+}
+
+.mobile-metrics strong {
+  margin-top: 5px;
+  color: #223650;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.mobile-metrics em {
+  margin-top: 4px;
+  color: #78879a;
+  font-size: 8px;
+  font-style: normal;
+}
+
+.mobile-shortcuts {
+  margin-top: 16px;
+}
+
+.mobile-shortcuts h2,
+.mobile-running h2 {
+  margin-bottom: 9px;
+}
+
+.mobile-shortcuts > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.shortcut {
+  min-height: 48px;
+  border: 1px solid #dce9fa;
+  border-radius: 8px;
+  color: #2161c2;
+  background: #edf4ff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.shortcut.primary {
+  color: #fff;
+  background: #2161c2;
+  border-color: #2161c2;
+}
+
+.shortcut span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+.mobile-running {
+  margin-top: 16px;
+}
+
+.mobile-running-list {
+  display: grid;
+  gap: 8px;
+}
+
+.mobile-running-list article {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #e3e7ec;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgb(24 55 88 / 5%);
+}
+
+.running-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #2161c2;
+  background: #edf4ff;
+  border-radius: 7px;
+}
+
+.mobile-running-list article div {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.mobile-running-list strong {
+  font-size: 12px;
+}
+
+.mobile-running-list small {
+  color: #78879a;
+  font-size: 9px;
+}
+
+.running-status {
+  color: #159467;
+  background: #eaf8f3;
+  border-radius: 999px;
+  padding: 4px 7px;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.mobile-empty {
+  color: #78879a;
+  font-size: 10px;
+}
+
+.mobile-secondary-screen {
+  margin-top: 16px;
+}
+
+.mobile-row {
+  margin: 7px 0;
+  padding: 10px;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.mobile-bottom-nav {
+  position: fixed;
+  z-index: 30;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(66px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #fff;
+  border-top: 1px solid #dde4ec;
+  box-shadow: 0 -4px 14px rgb(24 55 88 / 8%);
+}
+
+.mobile-bottom-nav button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 0;
+  color: #7a8798;
+  background: transparent;
+}
+
+.mobile-bottom-nav button.active {
+  color: #2161c2;
+}
+
+.mobile-bottom-nav span {
+  font-size: 18px;
+}
+
+.mobile-bottom-nav small {
+  font-size: 8px;
+}
+
+.mobile-screen {
+  min-height: 100dvh;
+  background: #f3f6fb;
+  padding-bottom: 18px;
+}
+
+.mobile-subheader {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid #e3e7ec;
+  text-align: center;
+}
+
+.mobile-subheader button {
+  border: 0;
+  color: #25394f;
+  background: transparent;
+  font-size: 30px;
+}
+
+.mobile-subheader strong {
+  font-size: 13px;
+}
+
+.mobile-search {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 12px 8px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #e0e5ec;
+  border-radius: 8px;
+  color: #8290a2;
+}
+
+.mobile-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #243650;
+  background: transparent;
+  font-size: 11px;
+}
+
+.mobile-filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 12px 10px;
+}
+
+.mobile-filter-row button {
+  flex: 0 0 auto;
+  min-height: 29px;
+  padding: 0 10px;
+  border: 1px solid #dfe5ec;
+  border-radius: 999px;
+  color: #66758a;
+  background: #fff;
+  font-size: 9px;
+}
+
+.mobile-filter-row button.selected {
+  color: #fff;
+  background: #2161c2;
+  border-color: #2161c2;
+}
+
+.mobile-vehicle-cards {
+  display: grid;
+  gap: 9px;
+  padding: 0 12px;
+}
+
+.mobile-vehicle-card {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e3e7ec;
+  border-radius: 10px;
+  box-shadow: 0 3px 9px rgb(24 55 88 / 5%);
+}
+
+.mobile-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mobile-card-top strong {
+  font-size: 14px;
+}
+
+.vehicle-state {
+  padding: 4px 7px;
+  border-radius: 999px;
+  font-size: 8px;
+}
+
+.state-Đang-chạy {
+  color: #159467;
+  background: #eaf8f3;
+}
+
+.state-Sẵn-sàng {
+  color: #2161c2;
+  background: #edf4ff;
+}
+
+.state-Bảo-dưỡng {
+  color: #a76a00;
+  background: #fff4d8;
+}
+
+.mobile-card-line {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+  color: #68788c;
+  font-size: 10px;
+}
+
+.mobile-create-button {
+  width: calc(100% - 24px);
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  margin: 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #2161c2;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mobile-login-overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(18 35 58 / 52%);
+}
+
+.mobile-login-card {
+  position: relative;
+  width: min(340px, 100%);
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 16px 50px rgb(12 29 51 / 28%);
+}
+
+.mobile-login-card strong {
+  font-size: 17px;
+}
+
+.mobile-login-card p,
+.mobile-login-error {
+  margin: 0;
+  color: #748399;
+  font-size: 11px;
+}
+
+.mobile-login-error {
+  color: #b42318;
+}
+
+.mobile-login-card input {
+  height: 42px;
+  border: 1px solid #dce2e9;
+  border-radius: 8px;
+  padding: 0 11px;
+}
+
+.mobile-login-card button[type="submit"] {
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #2161c2;
+  font-weight: 700;
+}
+
+.mobile-login-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  color: #748399;
+  background: transparent;
+  font-size: 22px;
+}
+
 @media (max-width: 1120px) and (min-width: 761px) {
   .web-showcase {
     grid-template-columns: minmax(245px, 0.72fr) minmax(0, 1.5fr);
