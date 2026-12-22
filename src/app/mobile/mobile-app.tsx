@@ -151,7 +151,9 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
                 {isAdmin ? (
                   <a className="mobile-admin-button" href="/manager">Quản trị</a>
                 ) : (
-                  <button className="mobile-admin-button" type="button" onClick={() => setShowAdminLogin(true)}>Quản trị</button>
+                  <button className="mobile-admin-button" type="button" onClick={() => setShowAdminLogin(true)}>
+                    Quản trị
+                  </button>
                 )}
                 <span className="mobile-bell" aria-label="Thông báo">♢</span>
               </div>

@@ -41,7 +41,7 @@ export async function signInAction(
 
 export async function signOutAction() {
   await clearAdminSession();
-  redirect("/");
+  redirect("/mobile");
 }
 
 function revalidateFleetPages() {

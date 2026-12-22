@@ -3951,11 +3951,14 @@ select:focus-visible {
 }
 
 .mobile-header-line {
+  width: 100%;
   min-height: 49px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 5px 15px 2px;
+  box-sizing: border-box;
 }
 
 .mobile-header-line > strong {
@@ -3991,7 +3994,18 @@ select:focus-visible {
 }
 
 .mobile-header-actions {
+  display: flex;
+  align-items: center;
   flex: 0 0 auto;
+  gap: 5px;
+}
+
+.mobile-brand {
+  flex: 0 1 auto;
+}
+
+.mobile-admin-button {
+  white-space: nowrap;
 }
 
 .mobile-admin-button {
