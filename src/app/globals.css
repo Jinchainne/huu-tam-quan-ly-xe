@@ -2593,6 +2593,20 @@ select:focus-visible {
     padding: 13px 0;
   }
 
+  .app-main .vehicle-row > .record-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .app-main .record-actions > form {
+    width: 100%;
+  }
+
+  .app-main .record-actions .compact-form {
+    display: grid;
+  }
+
   .app-main .vehicle-assignment {
     grid-column: 1 / -1;
   }
@@ -2600,16 +2614,37 @@ select:focus-visible {
   .app-main .assignment-form {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .app-main .assignment-form label {
+    min-width: 0;
   }
 
   .app-main .assignment-form select {
     min-height: 42px;
+    width: 100%;
     font-size: 12px;
+  }
+
+  .app-main .assignment-form input {
+    width: 100%;
+    min-height: 42px;
   }
 
   .app-main .assignment-form .button {
     min-height: 42px;
+    width: 100%;
+  }
+
+  .app-main .assignment-form {
+    gap: 8px;
+  }
+
+  .app-main .inline-form.assignment-form label:not(.visually-hidden) {
+    display: grid;
+    gap: 5px;
   }
 
   .driver-management-row {
@@ -2913,6 +2948,14 @@ select:focus-visible {
     border-top: 1px solid #e2e9f2;
     box-shadow: 0 -6px 20px rgb(16 42 75 / 6%);
     backdrop-filter: blur(16px);
+  }
+
+  .app-shell > .mobile-tabbar {
+    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+  }
+
+  .app-main .workspace {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .mobile-tabbar a {
