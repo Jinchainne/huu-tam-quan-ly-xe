@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import type { FleetData } from "@/lib/fleet-types";
-import { signInMobileAdmin, signOutMobileAdmin } from "./actions";
+import { signInMobileAdmin } from "./actions";
+import { BrandMark } from "../brand-mark";
 
 type Props = {
   data: FleetData;
@@ -122,19 +123,20 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
         <>
           <header className="mobile-main-header">
             <div className="mobile-header-line">
-              <strong>Hữu Tâm</strong>
+              <div className="mobile-brand">
+                <BrandMark className="mobile-brand-logo" />
+                <strong>Hữu Tâm</strong>
+              </div>
               <div>
                 {isAdmin ? (
-                  <form action={signOutMobileAdmin}>
-                    <button className="mobile-admin-button" type="submit">Thoát Admin</button>
-                  </form>
+                  <a className="mobile-admin-button" href="/manager">Quản trị</a>
                 ) : (
                   <button className="mobile-admin-button" onClick={() => setShowAdminLogin(true)}>Quản trị</button>
                 )}
                 <span className="mobile-bell" aria-label="Thông báo">♧</span>
               </div>
             </div>
-            <div className="mobile-greeting"><span>◉</span> Xin chào, Điều hành viên</div>
+            <div className="mobile-greeting"><span>◉</span> Chào anh em tài xế</div>
           </header>
 
           <div className="mobile-content">

@@ -3920,6 +3920,27 @@ select:focus-visible {
   font-size: 18px;
 }
 
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mobile-brand-logo {
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.mobile-brand strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
 .mobile-header-line > div {
   display: flex;
   align-items: center;
@@ -3928,11 +3949,15 @@ select:focus-visible {
 
 .mobile-admin-button {
   min-height: 30px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 8px;
   border: 1px solid rgb(255 255 255 / 28%);
   border-radius: 7px;
   color: #fff;
   background: rgb(255 255 255 / 12%);
   font-size: 10px;
+  text-decoration: none;
 }
 
 .mobile-bell {
