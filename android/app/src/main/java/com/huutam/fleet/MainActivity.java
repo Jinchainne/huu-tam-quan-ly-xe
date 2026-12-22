@@ -59,6 +59,8 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
+        webView.clearCache(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         webView.setWebViewClient(new FleetWebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
