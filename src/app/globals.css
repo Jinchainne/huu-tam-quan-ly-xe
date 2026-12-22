@@ -3979,6 +3979,17 @@ select:focus-visible {
   font-size: 13px;
 }
 
+.mobile-brand-message {
+  margin: 0;
+  padding: 7px 15px 8px;
+  color: #526174;
+  background: #fff;
+  border-bottom: 1px solid #e3e7ef;
+  font-size: 8px;
+  line-height: 1.35;
+  text-align: center;
+}
+
 .mobile-content {
   padding: 14px 12px 18px;
 }

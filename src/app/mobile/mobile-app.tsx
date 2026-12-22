@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { FleetData } from "@/lib/fleet-types";
 import { signInMobileAdmin } from "./actions";
+import { BrandMark } from "../brand-mark";
 
 type Props = {
   data: FleetData;
@@ -142,10 +143,17 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
         <>
           <header className="mobile-main-header">
             <div className="mobile-header-line">
-              <strong>Hữu Tâm</strong>
+              <div className="mobile-brand">
+                <BrandMark className="mobile-brand-logo" />
+                <strong>Hữu Tâm</strong>
+              </div>
               <span className="mobile-bell" aria-label="Thông báo">♢</span>
             </div>
             <div className="mobile-greeting"><span>♙</span> Xin chào, anh tài xế</div>
+            <p className="mobile-brand-message">
+              Hữu Tâm chân thành cảm ơn quý khách hàng đã tin tưởng. Uy tín – Tận tâm –
+              Chu đáo – luôn đồng hành an toàn cùng quý khách.
+            </p>
           </header>
 
           <div className="mobile-content">
