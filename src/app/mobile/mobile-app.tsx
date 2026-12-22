@@ -149,7 +149,7 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
               </div>
               <span className="mobile-bell" aria-label="Thông báo">♢</span>
             </div>
-            <div className="mobile-greeting"><span>♙</span> Xin chào, anh tài xế</div>
+            <div className="mobile-greeting"><span>♙</span> Xin chào anh em tài xế</div>
             <p className="mobile-brand-message">
               Hữu Tâm chân thành cảm ơn quý khách hàng đã tin tưởng. Uy tín – Tận tâm –
               Chu đáo – luôn đồng hành an toàn cùng quý khách.
