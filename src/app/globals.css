@@ -3885,6 +3885,10 @@ select:focus-visible {
   padding-left: max(28px, calc((100% - 1360px) / 2));
 }
 
+.mobile-notification {
+  display: none;
+}
+
 @media (max-width: 1120px) and (min-width: 761px) {
   .web-showcase {
     grid-template-columns: minmax(245px, 0.72fr) minmax(0, 1.5fr);
@@ -3968,7 +3972,6 @@ select:focus-visible {
   .web-showcase-copy,
   .preview-sidebar,
   .preview-topbar,
-  .preview-welcome,
   .preview-table-wrap,
   .preview-public-label {
     display: none;
@@ -4015,12 +4018,23 @@ select:focus-visible {
   }
 
   .showcase-actions .install-app-button {
-    min-height: 34px;
-    padding: 0 8px;
-    color: #174e9e;
-    background: #fff;
-    border-color: #fff;
-    font-size: 9px;
+    display: none;
+  }
+
+  .showcase-actions .public-admin-link {
+    display: none;
+  }
+
+  .mobile-notification {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 20px;
+    line-height: 1;
   }
 
   .preview-laptop-stage {
@@ -4059,17 +4073,35 @@ select:focus-visible {
     padding: 15px 13px 22px;
   }
 
+  .preview-welcome {
+    display: block;
+    margin: 0 0 10px;
+  }
+
+  .preview-welcome h2 {
+    margin: 0;
+    color: #1f2f45;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .preview-welcome p {
+    margin: 3px 0 0;
+    color: #7a8698;
+    font-size: 9px;
+  }
+
   .preview-mobile-greeting {
-    min-height: 35px;
+    min-height: 38px;
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: -2px 0 13px;
+    margin: 0 0 13px;
     padding: 0 10px;
     color: #24599e;
     background: #e8f1ff;
     border-radius: 7px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 650;
   }
 
@@ -4112,9 +4144,13 @@ select:focus-visible {
 
   .preview-shortcuts {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin: 16px 0 18px;
+  }
+
+  .preview-shortcuts a:nth-child(3) {
+    display: none;
   }
 
   .preview-shortcuts a {

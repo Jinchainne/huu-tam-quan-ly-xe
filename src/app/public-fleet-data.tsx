@@ -65,7 +65,8 @@ function DashboardPreview({ data }: { data: FleetData | null }) {
               </div>
 
               <div className="preview-mobile-greeting">
-                <span>◉</span> Chào mừng bạn đến với đội xe Hữu Tâm
+                <span aria-hidden="true">◉</span>
+                <span>Xin chào, Điều hành viên</span>
               </div>
 
               <section className="preview-metrics" aria-label="Tổng quan đội xe">
@@ -88,8 +89,8 @@ function DashboardPreview({ data }: { data: FleetData | null }) {
               </section>
 
               <nav className="preview-shortcuts" aria-label="Lối tắt">
-                <a href="#vehicles"><span aria-hidden="true">▰</span>Phương tiện</a>
-                <a href="#history"><span aria-hidden="true">◷</span>Bàn giao</a>
+                <a href="#vehicles"><span aria-hidden="true">▰</span>Phân công xe</a>
+                <a href="#expenses"><span aria-hidden="true">◷</span>Ghi chi phí</a>
                 <a href="#expenses"><span aria-hidden="true">₫</span>Chi phí</a>
               </nav>
 

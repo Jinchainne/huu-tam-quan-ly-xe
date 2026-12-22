@@ -16,6 +16,7 @@ export default function HomePage() {
               <BrandMark className="mobile-showcase-mark" />
               <strong>Hữu Tâm</strong>
             </Link>
+            <span className="mobile-notification" aria-label="Thông báo">♧</span>
             <PwaInstallButton />
             <Link className="button button-primary public-admin-link" href="/admin">
               Quản trị <span aria-hidden="true">↗</span>
