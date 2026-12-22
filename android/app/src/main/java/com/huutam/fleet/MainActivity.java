@@ -106,7 +106,8 @@ public final class MainActivity extends Activity {
     private void ensureGpsConfiguration() {
         SharedPreferences prefs = getSharedPreferences(GpsTrackingService.PREFS_NAME, Context.MODE_PRIVATE);
         if (!prefs.getString(GpsTrackingService.PREF_SERVER_URL, "").isEmpty()
-                && !prefs.getString(GpsTrackingService.PREF_DEVICE_ID, "").isEmpty()) {
+                && !prefs.getString(GpsTrackingService.PREF_DEVICE_ID, "").isEmpty()
+                && !prefs.getString(GpsTrackingService.PREF_INGEST_TOKEN, "").isEmpty()) {
             requestLocationAndStartGps();
             return;
         }
@@ -115,11 +116,14 @@ public final class MainActivity extends Activity {
         fields.setOrientation(LinearLayout.VERTICAL);
         fields.setPadding(dp(24), dp(8), dp(24), dp(8));
         EditText serverUrl = new EditText(this);
-        serverUrl.setHint("Máy chủ: http://IP-VPN:5055");
+        serverUrl.setHint("Website Vercel, ví dụ https://...");
         EditText deviceId = new EditText(this);
-        deviceId.setHint("Mã thiết bị Traccar");
+        deviceId.setHint("Mã thiết bị tài xế");
+        EditText ingestToken = new EditText(this);
+        ingestToken.setHint("GPS ingest token");
         fields.addView(serverUrl);
         fields.addView(deviceId);
+        fields.addView(ingestToken);
 
         new AlertDialog.Builder(this)
                 .setTitle("Cấu hình định vị GPS")
@@ -129,10 +133,12 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("Bật định vị", (dialog, which) -> {
                     String server = serverUrl.getText().toString().trim();
                     String id = deviceId.getText().toString().trim();
-                    if (server.isEmpty() || id.isEmpty()) return;
+                    String token = ingestToken.getText().toString().trim();
+                    if (server.isEmpty() || id.isEmpty() || token.isEmpty()) return;
                     prefs.edit()
                             .putString(GpsTrackingService.PREF_SERVER_URL, server)
                             .putString(GpsTrackingService.PREF_DEVICE_ID, id)
+                            .putString(GpsTrackingService.PREF_INGEST_TOKEN, token)
                             .apply();
                     requestLocationAndStartGps();
                 })

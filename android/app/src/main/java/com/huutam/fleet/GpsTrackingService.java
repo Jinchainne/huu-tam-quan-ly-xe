@@ -18,7 +18,7 @@ import android.os.Looper;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLEncoder;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public final class GpsTrackingService extends Service implements LocationListener {
@@ -28,6 +28,7 @@ public final class GpsTrackingService extends Service implements LocationListene
     public static final String PREFS_NAME = "huutam_gps";
     public static final String PREF_SERVER_URL = "server_url";
     public static final String PREF_DEVICE_ID = "device_id";
+    public static final String PREF_INGEST_TOKEN = "ingest_token";
 
     private static final String CHANNEL_ID = "huutam_gps_tracking";
     private static final int NOTIFICATION_ID = 4102;
@@ -101,28 +102,35 @@ public final class GpsTrackingService extends Service implements LocationListene
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         String serverUrl = prefs.getString(PREF_SERVER_URL, "").trim();
         String deviceId = prefs.getString(PREF_DEVICE_ID, "").trim();
-        if (serverUrl.isEmpty() || deviceId.isEmpty()) return;
+        String ingestToken = prefs.getString(PREF_INGEST_TOKEN, "").trim();
+        if (serverUrl.isEmpty() || deviceId.isEmpty() || ingestToken.isEmpty()) return;
 
-        new Thread(() -> sendPosition(serverUrl, deviceId, location)).start();
+        new Thread(() -> sendPosition(serverUrl, deviceId, ingestToken, location)).start();
     }
 
-    private void sendPosition(String serverUrl, String deviceId, Location location) {
+    private void sendPosition(String serverUrl, String deviceId, String ingestToken, Location location) {
         try {
             String baseUrl = serverUrl.endsWith("/") ? serverUrl : serverUrl + "/";
-            StringBuilder url = new StringBuilder(baseUrl);
-            url.append("?id=").append(enc(deviceId));
-            url.append("&lat=").append(location.getLatitude());
-            url.append("&lon=").append(location.getLongitude());
-            url.append("&timestamp=").append(System.currentTimeMillis());
-            url.append("&speed=").append(location.hasSpeed() ? location.getSpeed() * 3.6f : 0);
-            url.append("&bearing=").append(location.hasBearing() ? location.getBearing() : 0);
-            url.append("&accuracy=").append(location.hasAccuracy() ? location.getAccuracy() : 0);
-            url.append("&batt=").append(readBatteryPercent());
-
-            HttpURLConnection connection = (HttpURLConnection) new URL(url.toString()).openConnection();
+            HttpURLConnection connection =
+                    (HttpURLConnection) new URL(baseUrl + "api/gps/positions").openConnection();
             connection.setConnectTimeout(10_000);
             connection.setReadTimeout(10_000);
-            connection.setRequestMethod("GET");
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Authorization", "Bearer " + ingestToken);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setDoOutput(true);
+            String json = "{"
+                    + "\"device_id\":\"" + escapeJson(deviceId) + "\","
+                    + "\"latitude\":" + location.getLatitude() + ","
+                    + "\"longitude\":" + location.getLongitude() + ","
+                    + "\"speed\":" + (location.hasSpeed() ? location.getSpeed() * 3.6f : 0) + ","
+                    + "\"bearing\":" + (location.hasBearing() ? location.getBearing() : 0) + ","
+                    + "\"accuracy\":" + (location.hasAccuracy() ? location.getAccuracy() : 0) + ","
+                    + "\"battery\":" + readBatteryPercent()
+                    + "}";
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(json.getBytes(StandardCharsets.UTF_8));
+            }
             connection.getInputStream().close();
             connection.disconnect();
         } catch (Exception ignored) {
@@ -137,8 +145,8 @@ public final class GpsTrackingService extends Service implements LocationListene
         return percent >= 0 ? percent : -1;
     }
 
-    private static String enc(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    private static String escapeJson(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private void createNotificationChannel() {

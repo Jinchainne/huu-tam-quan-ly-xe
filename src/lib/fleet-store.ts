@@ -19,12 +19,15 @@ const vehicleSchema = z.object({
   vehicle_type: z.string().nullable(),
   status: z.enum(["unknown", "active", "maintenance", "inactive"]),
   odometer_km: z.number().int().nonnegative().nullable(),
+  image_url: z.string().url().nullable().default(null),
+  traccar_unique_id: z.string().trim().max(100).nullable().default(null),
 });
 
 const driverSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(100),
   status: z.enum(["active", "inactive"]),
+  image_url: z.string().url().nullable().default(null),
 });
 
 const assignmentSchema = z.object({
@@ -35,6 +38,9 @@ const assignmentSchema = z.object({
   started_at: z.iso.datetime(),
   ended_at: z.iso.datetime().nullable(),
   note: z.string().max(1000).nullable(),
+  scheduled_date: z.iso.date().nullable().default(null),
+  route_origin: z.string().max(300).nullable().default(null),
+  route_destination: z.string().max(300).nullable().default(null),
 });
 
 const expenseSchema = z.object({
@@ -60,11 +66,22 @@ const expenseSchema = z.object({
   created_at: z.iso.datetime(),
 });
 
+const revenueSchema = z.object({
+  id: z.string().min(1),
+  vehicle_id: z.string().min(1),
+  revenue_date: z.iso.date(),
+  amount_vnd: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  tax_rate_percent: z.number().min(0).max(100),
+  description: z.string().max(1000),
+  created_at: z.iso.datetime(),
+});
+
 const fleetDataSchema = z.object({
   vehicles: z.array(vehicleSchema),
   drivers: z.array(driverSchema).default([]),
   assignments: z.array(assignmentSchema),
   expenses: z.array(expenseSchema),
+  revenues: z.array(revenueSchema).default([]),
 });
 
 const initialPlates = ["77H25497", "81H08417", "81H07551", "81H05349", "50H05138"];
@@ -78,10 +95,13 @@ function createInitialFleetData(): FleetData {
       vehicle_type: null,
       status: "unknown",
       odometer_km: null,
+      image_url: null,
+      traccar_unique_id: null,
     })),
     drivers: [],
     assignments: [],
     expenses: [],
+    revenues: [],
   };
 }
 
@@ -133,6 +153,7 @@ function migrateLegacyDrivers(data: FleetData): FleetData {
         id: `legacy-${createHash("sha256").update(key).digest("hex").slice(0, 24)}`,
         name: assignment.driver_name.trim(),
         status: isCurrentlyAssigned ? "active" : "inactive",
+        image_url: null,
       };
       driverByName.set(key, driver);
       drivers.push(driver);

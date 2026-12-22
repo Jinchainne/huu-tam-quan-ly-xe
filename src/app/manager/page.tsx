@@ -7,11 +7,17 @@ import {
   assignVehicleAction,
   createDriverAction,
   createExpenseAction,
+  createRevenueAction,
   createVehicleAction,
   deleteAssignmentAction,
   deleteDriverAction,
   deleteExpenseAction,
+  deleteRevenueAction,
   deleteVehicleAction,
+  removeDriverImageAction,
+  removeVehicleImageAction,
+  uploadDriverImageAction,
+  uploadVehicleImageAction,
   updateExpenseAction,
   updateVehicleAction,
   updateDriverAction,
@@ -66,6 +72,14 @@ async function ManagerDashboard({
   const totalMonthExpenses = data.expenses
     .filter((expense) => expense.expense_date >= monthStart && expense.expense_date <= today)
     .reduce((total, expense) => total + expense.amount_vnd, 0);
+  const totalMonthRevenues = data.revenues
+    .filter((revenue) => revenue.revenue_date >= monthStart && revenue.revenue_date <= today)
+    .reduce((total, revenue) => total + revenue.amount_vnd, 0);
+  const totalMonthTaxes = data.revenues
+    .filter((revenue) => revenue.revenue_date >= monthStart && revenue.revenue_date <= today)
+    .reduce((total, revenue) => total + Math.round(revenue.amount_vnd * revenue.tax_rate_percent / 100), 0);
+  const profitBeforeTax = totalMonthRevenues - totalMonthExpenses;
+  const profitAfterTax = profitBeforeTax - totalMonthTaxes;
   const params = await searchParams;
 
   return (
@@ -117,7 +131,12 @@ async function ManagerDashboard({
                 return (
                   <article className="vehicle-row" key={vehicle.id}>
                     <div className="vehicle-identity">
-                      <span className="vehicle-icon" aria-hidden="true">↗</span>
+                      {vehicle.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="admin-record-image" src={vehicle.image_url} alt={`Xe ${vehicle.plate}`} />
+                      ) : (
+                        <span className="vehicle-icon" aria-hidden="true">↗</span>
+                      )}
                       <div>
                         <strong className="plate-number">{vehicle.plate}</strong>
                         <span className="vehicle-subtitle">
@@ -159,6 +178,22 @@ async function ManagerDashboard({
                           ))}
                       </select>
                       <label>
+                        Ngày phân công
+                        <input
+                          name="scheduled_date"
+                          type="date"
+                          defaultValue={assignment?.scheduled_date ?? today}
+                        />
+                      </label>
+                      <label>
+                        Điểm xuất phát
+                        <input name="route_origin" maxLength={300} defaultValue={assignment?.route_origin ?? ""} />
+                      </label>
+                      <label>
+                        Điểm đến
+                        <input name="route_destination" maxLength={300} defaultValue={assignment?.route_destination ?? ""} />
+                      </label>
+                      <label>
                         Công việc / lịch trình
                         <input
                           name="note"
@@ -169,6 +204,17 @@ async function ManagerDashboard({
                       </label>
                       <button className="button button-outline button-small">Cập nhật</button>
                     </form>
+                    <form action={uploadVehicleImageAction} encType="multipart/form-data" className="image-upload-form">
+                      <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                      <input name="image" type="file" accept="image/jpeg,image/png,image/webp" required />
+                      <button className="button button-outline button-small">Tải ảnh xe</button>
+                    </form>
+                    {vehicle.image_url ? (
+                      <form action={removeVehicleImageAction}>
+                        <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                        <button className="button button-danger button-small">Xóa ảnh xe</button>
+                      </form>
+                    ) : null}
                     <details className="record-actions">
                       <summary>Sửa / xóa xe</summary>
                       <form action={updateVehicleAction} className="stack-form compact-form">
@@ -176,6 +222,7 @@ async function ManagerDashboard({
                         <label>Biển số xe<input name="plate" required defaultValue={vehicle.plate} /></label>
                         <label>Tên gọi<input name="name" defaultValue={vehicle.name ?? ""} /></label>
                         <label>Loại xe<input name="vehicle_type" defaultValue={vehicle.vehicle_type ?? ""} /></label>
+                        <label>Mã định vị thiết bị<input name="traccar_unique_id" defaultValue={vehicle.traccar_unique_id ?? ""} /></label>
                         <label>Tình trạng
                           <select name="status" defaultValue={vehicle.status}>
                             {statuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -209,6 +256,7 @@ async function ManagerDashboard({
             <label>Biển số xe<input name="plate" required maxLength={20} placeholder="Ví dụ: 77H25497" /></label>
             <label>Tên gọi nội bộ <span className="optional">Tùy chọn</span><input name="name" maxLength={100} /></label>
             <label>Loại xe <span className="optional">Tùy chọn</span><input name="vehicle_type" maxLength={80} /></label>
+            <label>Mã định vị thiết bị <span className="optional">Tùy chọn</span><input name="traccar_unique_id" maxLength={100} /></label>
             <label>Tình trạng
               <select name="status" defaultValue="unknown">
                 {statuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -236,9 +284,14 @@ async function ManagerDashboard({
                 const assignedPlates = assignedVehiclesByDriver.get(driver.id) ?? [];
                 return (
                   <article className="driver-management-row" key={driver.id}>
-                    <div className="driver-initial" aria-hidden="true">
-                      {driver.name.trim().charAt(0).toUpperCase()}
-                    </div>
+                    {driver.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="admin-record-image driver-record-image" src={driver.image_url} alt={driver.name} />
+                    ) : (
+                      <div className="driver-initial" aria-hidden="true">
+                        {driver.name.trim().charAt(0).toUpperCase()}
+                      </div>
+                    )}
                     <div className="driver-management-details">
                       <span className={`status-pill driver-status-${driver.status}`}>
                         {driver.status === "active" ? "Đang làm việc" : "Đã nghỉ"}
@@ -279,6 +332,17 @@ async function ManagerDashboard({
                       <input type="hidden" name="driver_id" value={driver.id} />
                       <button className="button button-danger button-small" formAction={deleteDriverAction}>Xóa</button>
                     </form>
+                    <form action={uploadDriverImageAction} encType="multipart/form-data" className="image-upload-form">
+                      <input type="hidden" name="driver_id" value={driver.id} />
+                      <input name="image" type="file" accept="image/jpeg,image/png,image/webp" required />
+                      <button className="button button-outline button-small">Tải ảnh tài xế</button>
+                    </form>
+                    {driver.image_url ? (
+                      <form action={removeDriverImageAction}>
+                        <input type="hidden" name="driver_id" value={driver.id} />
+                        <button className="button button-danger button-small">Xóa ảnh tài xế</button>
+                      </form>
+                    ) : null}
                   </article>
                 );
               })}
@@ -403,6 +467,62 @@ async function ManagerDashboard({
           </div>
         ) : (
           <EmptyState title="Chưa có chi phí" description="Chi phí sẽ hiển thị sau khi được ghi nhận." />
+        )}
+      </RevealSection>
+
+      <RevealSection className="panel accounting-panel" id="accounting">
+        <div className="panel-heading">
+          <div>
+            <p className="section-eyebrow">KHU VỰC QUẢN TRỊ</p>
+            <h2>Tổng kết thu – chi hạch toán</h2>
+          </div>
+        </div>
+        <div className="accounting-summary">
+          <article><span>Doanh thu tháng</span><strong>{formatVnd(totalMonthRevenues)}</strong></article>
+          <article><span>Chi phí tháng</span><strong>{formatVnd(totalMonthExpenses)}</strong></article>
+          <article><span>Lợi nhuận trước thuế</span><strong>{formatVnd(profitBeforeTax)}</strong></article>
+          <article><span>Thuế</span><strong>{formatVnd(totalMonthTaxes)}</strong></article>
+          <article><span>Lợi nhuận sau thuế</span><strong>{formatVnd(profitAfterTax)}</strong></article>
+        </div>
+        {data.vehicles.length ? (
+          <form action={createRevenueAction} className="stack-form accounting-form">
+            <label>Phương tiện
+              <select name="vehicle_id" required>
+                {data.vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate}</option>)}
+              </select>
+            </label>
+            <label>Ngày thu<input name="revenue_date" type="date" required defaultValue={today} /></label>
+            <label>Số tiền thu (VNĐ)<input name="amount_vnd" type="number" min="0" step="1" required /></label>
+            <label>Thuế suất (%)<input name="tax_rate_percent" type="number" min="0" max="100" step="0.01" defaultValue="0" required /></label>
+            <label>Diễn giải<input name="description" maxLength={1000} /></label>
+            <button className="button button-primary">Ghi doanh thu</button>
+          </form>
+        ) : null}
+        {data.revenues.length ? (
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead><tr><th>Ngày</th><th>Phương tiện</th><th>Diễn giải</th><th>Doanh thu</th><th>Thuế</th><th>Xóa</th></tr></thead>
+              <tbody>
+                {data.revenues.map((revenue) => (
+                  <tr key={revenue.id}>
+                    <td>{formatDate(revenue.revenue_date)}</td>
+                    <td>{vehicleById.get(revenue.vehicle_id)?.plate ?? "Không khả dụng"}</td>
+                    <td>{revenue.description || "—"}</td>
+                    <td>{formatVnd(revenue.amount_vnd)}</td>
+                    <td>{formatVnd(Math.round(revenue.amount_vnd * revenue.tax_rate_percent / 100))}</td>
+                    <td>
+                      <form action={deleteRevenueAction}>
+                        <input type="hidden" name="revenue_id" value={revenue.id} />
+                        <button className="button button-danger button-small">Xóa</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState title="Chưa có doanh thu" description="Ghi nhận doanh thu để đối chiếu thu – chi." />
         )}
       </RevealSection>
 

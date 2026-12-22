@@ -17,12 +17,15 @@ export type Vehicle = {
   vehicle_type: string | null;
   status: VehicleStatus;
   odometer_km: number | null;
+  image_url: string | null;
+  traccar_unique_id: string | null;
 };
 
 export type FleetDriver = {
   id: string;
   name: string;
   status: "active" | "inactive";
+  image_url: string | null;
 };
 
 export type VehicleAssignment = {
@@ -33,6 +36,9 @@ export type VehicleAssignment = {
   started_at: string;
   ended_at: string | null;
   note: string | null;
+  scheduled_date: string | null;
+  route_origin: string | null;
+  route_destination: string | null;
 };
 
 export type VehicleExpense = {
@@ -53,4 +59,15 @@ export type FleetData = {
   drivers: FleetDriver[];
   assignments: VehicleAssignment[];
   expenses: VehicleExpense[];
+  revenues: FleetRevenue[];
+};
+
+export type FleetRevenue = {
+  id: string;
+  vehicle_id: string;
+  revenue_date: string;
+  amount_vnd: number;
+  tax_rate_percent: number;
+  description: string;
+  created_at: string;
 };

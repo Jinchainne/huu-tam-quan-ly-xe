@@ -222,7 +222,7 @@ export async function PublicFleetData() {
     );
   }
 
-  const { vehicles, drivers, assignments, expenses } = await getFleetData();
+  const { vehicles, drivers, assignments, expenses, revenues } = await getFleetData();
   const currentAssignmentByVehicle = new Map(
     assignments
       .filter((assignment) => assignment.ended_at === null)
@@ -241,7 +241,7 @@ export async function PublicFleetData() {
 
   return (
     <>
-      <DashboardPreview data={{ vehicles, drivers, assignments, expenses }} />
+      <DashboardPreview data={{ vehicles, drivers, assignments, expenses, revenues }} />
       <div className="public-rest">
         <RevealSection className="public-metrics" aria-label="Tổng quan đội xe">
             <article className="public-metric">

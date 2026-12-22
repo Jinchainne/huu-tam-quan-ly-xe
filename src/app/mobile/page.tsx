@@ -15,7 +15,7 @@ export default async function MobilePage({
   ]);
   const data = isFleetStorageConfigured()
     ? await getFleetData()
-    : { vehicles: [], drivers: [], assignments: [], expenses: [] };
+    : { vehicles: [], drivers: [], assignments: [], expenses: [], revenues: [] };
 
   return (
     <MobileApp

@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -44,6 +45,93 @@ export async function signOutAction() {
   redirect("/mobile");
 }
 
+async function uploadAdminImage(file: File, folder: "vehicles" | "drivers", id: string) {
+  if (!file || file.size === 0) return null;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    redirect("/manager?notice=invalid-image");
+  }
+  if (file.size > 5 * 1024 * 1024) redirect("/manager?notice=invalid-image");
+  const extension =
+    file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const result = await put(`fleet/${folder}/${id}-${randomUUID()}.${extension}`, file, {
+    access: "public",
+    addRandomSuffix: false,
+  });
+  return result.url;
+}
+
+export async function uploadVehicleImageAction(formData: FormData) {
+  await requireAdmin();
+  const vehicleId = z.string().min(1).max(100).safeParse(formData.get("vehicle_id"));
+  const file = formData.get("image");
+  if (!vehicleId.success || !(file instanceof File)) redirect("/manager?notice=invalid-image");
+
+  const imageUrl = await uploadAdminImage(file, "vehicles", vehicleId.data);
+  if (!imageUrl) redirect("/manager?notice=invalid-image");
+  await updateFleetData((current) => ({
+    ...current,
+    vehicles: current.vehicles.map((vehicle) =>
+      vehicle.id === vehicleId.data ? { ...vehicle, image_url: imageUrl } : vehicle,
+    ),
+  }));
+  revalidateFleetPages();
+  redirect("/manager?notice=vehicle-image-saved");
+}
+
+export async function removeVehicleImageAction(formData: FormData) {
+  await requireAdmin();
+  const vehicleId = z.string().min(1).max(100).safeParse(formData.get("vehicle_id"));
+  if (!vehicleId.success) redirect("/manager?notice=vehicle-not-found");
+  let imageUrl: string | null = null;
+  await updateFleetData((current) => ({
+    ...current,
+    vehicles: current.vehicles.map((vehicle) => {
+      if (vehicle.id !== vehicleId.data) return vehicle;
+      imageUrl = vehicle.image_url;
+      return { ...vehicle, image_url: null };
+    }),
+  }));
+  if (imageUrl) await del(imageUrl);
+  revalidateFleetPages();
+  redirect("/manager?notice=vehicle-image-removed");
+}
+
+export async function uploadDriverImageAction(formData: FormData) {
+  await requireAdmin();
+  const driverId = z.string().min(1).max(100).safeParse(formData.get("driver_id"));
+  const file = formData.get("image");
+  if (!driverId.success || !(file instanceof File)) redirect("/manager?notice=invalid-image");
+
+  const imageUrl = await uploadAdminImage(file, "drivers", driverId.data);
+  if (!imageUrl) redirect("/manager?notice=invalid-image");
+  await updateFleetData((current) => ({
+    ...current,
+    drivers: current.drivers.map((driver) =>
+      driver.id === driverId.data ? { ...driver, image_url: imageUrl } : driver,
+    ),
+  }));
+  revalidateFleetPages();
+  redirect("/manager?notice=driver-image-saved");
+}
+
+export async function removeDriverImageAction(formData: FormData) {
+  await requireAdmin();
+  const driverId = z.string().min(1).max(100).safeParse(formData.get("driver_id"));
+  if (!driverId.success) redirect("/manager?notice=driver-not-found");
+  let imageUrl: string | null = null;
+  await updateFleetData((current) => ({
+    ...current,
+    drivers: current.drivers.map((driver) => {
+      if (driver.id !== driverId.data) return driver;
+      imageUrl = driver.image_url;
+      return { ...driver, image_url: null };
+    }),
+  }));
+  if (imageUrl) await del(imageUrl);
+  revalidateFleetPages();
+  redirect("/manager?notice=driver-image-removed");
+}
+
 function revalidateFleetPages() {
   revalidatePath("/", "page");
   revalidatePath("/manager", "page");
@@ -80,6 +168,7 @@ export async function createVehicleAction(formData: FormData) {
       vehicle_type: z.string().trim().max(80),
       status: z.enum(["unknown", "active", "maintenance", "inactive"]),
       odometer_km: z.string(),
+      traccar_unique_id: z.string().trim().max(100),
     })
     .safeParse({
       plate: formData.get("plate"),
@@ -87,6 +176,7 @@ export async function createVehicleAction(formData: FormData) {
       vehicle_type: formData.get("vehicle_type") ?? "",
       status: formData.get("status"),
       odometer_km: formData.get("odometer_km") ?? "",
+      traccar_unique_id: formData.get("traccar_unique_id") ?? "",
     });
 
   if (!parsed.success) redirect("/manager?notice=invalid-vehicle");
@@ -118,6 +208,8 @@ export async function createVehicleAction(formData: FormData) {
             vehicle_type: parsed.data.vehicle_type || null,
             status: parsed.data.status,
             odometer_km: odometer,
+            image_url: null,
+            traccar_unique_id: parsed.data.traccar_unique_id || null,
           },
         ].sort((left, right) => left.plate.localeCompare(right.plate)),
       };
@@ -140,6 +232,7 @@ export async function updateVehicleAction(formData: FormData) {
       vehicle_type: z.string().trim().max(80),
       status: z.enum(["unknown", "active", "maintenance", "inactive"]),
       odometer_km: z.string(),
+      traccar_unique_id: z.string().trim().max(100),
     })
     .safeParse({
       vehicle_id: formData.get("vehicle_id"),
@@ -148,6 +241,7 @@ export async function updateVehicleAction(formData: FormData) {
       vehicle_type: formData.get("vehicle_type") ?? "",
       status: formData.get("status"),
       odometer_km: formData.get("odometer_km") ?? "",
+      traccar_unique_id: formData.get("traccar_unique_id") ?? "",
     });
 
   if (!parsed.success) redirect("/manager?notice=invalid-vehicle");
@@ -185,6 +279,8 @@ export async function updateVehicleAction(formData: FormData) {
                 vehicle_type: parsed.data.vehicle_type || null,
                 status: parsed.data.status,
                 odometer_km: odometer,
+                image_url: vehicle.image_url,
+                traccar_unique_id: parsed.data.traccar_unique_id || null,
               }
             : vehicle,
         )
@@ -243,7 +339,7 @@ export async function createDriverAction(formData: FormData) {
         ...current,
         drivers: [
           ...current.drivers,
-          { id: randomUUID(), name: parsed.data.name, status: "active" },
+          { id: randomUUID(), name: parsed.data.name, status: "active", image_url: null },
         ],
       };
     });
@@ -347,11 +443,17 @@ export async function assignVehicleAction(formData: FormData) {
       vehicle_id: z.string().min(1).max(100),
       driver_id: z.string().max(100),
       note: z.string().trim().max(1000),
+      scheduled_date: z.union([z.literal(""), z.iso.date()]),
+      route_origin: z.string().trim().max(300),
+      route_destination: z.string().trim().max(300),
     })
     .safeParse({
       vehicle_id: formData.get("vehicle_id"),
       driver_id: formData.get("driver_id") ?? "",
       note: formData.get("note") ?? "",
+      scheduled_date: formData.get("scheduled_date") ?? "",
+      route_origin: formData.get("route_origin") ?? "",
+      route_destination: formData.get("route_destination") ?? "",
     });
   if (!parsed.success) redirect("/manager?notice=invalid-assignment");
 
@@ -375,7 +477,10 @@ export async function assignVehicleAction(formData: FormData) {
       if (parsed.data.driver_id && !driver) throw new FleetDriverNotFoundError();
       if (
         active?.driver_id === (driver?.id ?? null) &&
-        (active.note ?? "") === parsed.data.note
+        (active.note ?? "") === parsed.data.note &&
+        (active.scheduled_date ?? "") === parsed.data.scheduled_date &&
+        (active.route_origin ?? "") === parsed.data.route_origin &&
+        (active.route_destination ?? "") === parsed.data.route_destination
       ) {
         return current;
       }
@@ -384,7 +489,13 @@ export async function assignVehicleAction(formData: FormData) {
           ...current,
           assignments: current.assignments.map((assignment) =>
             assignment.id === active.id
-              ? { ...assignment, note: parsed.data.note || null }
+              ? {
+                  ...assignment,
+                  note: parsed.data.note || null,
+                  scheduled_date: parsed.data.scheduled_date || null,
+                  route_origin: parsed.data.route_origin || null,
+                  route_destination: parsed.data.route_destination || null,
+                }
               : assignment,
           ),
         };
@@ -415,6 +526,9 @@ export async function assignVehicleAction(formData: FormData) {
           started_at: now,
           ended_at: null,
           note: parsed.data.note || null,
+          scheduled_date: parsed.data.scheduled_date || null,
+          route_origin: parsed.data.route_origin || null,
+          route_destination: parsed.data.route_destination || null,
         });
       }
 
@@ -567,6 +681,66 @@ export async function deleteExpenseAction(formData: FormData) {
 
   revalidateFleetPages();
   redirect("/manager?notice=expense-deleted");
+}
+
+export async function createRevenueAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = z
+    .object({
+      vehicle_id: z.string().min(1).max(100),
+      revenue_date: z.iso.date(),
+      amount_vnd: z.string().regex(/^\d{1,12}$/),
+      tax_rate_percent: z.string().regex(/^(?:\d{1,2}(?:\.\d{1,2})?|100)$/),
+      description: z.string().trim().max(1000),
+    })
+    .safeParse({
+      vehicle_id: formData.get("vehicle_id"),
+      revenue_date: formData.get("revenue_date"),
+      amount_vnd: formData.get("amount_vnd"),
+      tax_rate_percent: formData.get("tax_rate_percent") ?? "0",
+      description: formData.get("description") ?? "",
+    });
+  if (!parsed.success) redirect("/manager?notice=invalid-revenue");
+  const amount = Number(parsed.data.amount_vnd);
+  const taxRate = Number(parsed.data.tax_rate_percent);
+  if (!Number.isSafeInteger(amount) || taxRate < 0 || taxRate > 100) {
+    redirect("/manager?notice=invalid-revenue");
+  }
+
+  await updateFleetData((current) => {
+    if (!current.vehicles.some((vehicle) => vehicle.id === parsed.data.vehicle_id)) {
+      throw new FleetRecordNotFoundError();
+    }
+    return {
+      ...current,
+      revenues: [
+        {
+          id: randomUUID(),
+          vehicle_id: parsed.data.vehicle_id,
+          revenue_date: parsed.data.revenue_date,
+          amount_vnd: amount,
+          tax_rate_percent: taxRate,
+          description: parsed.data.description,
+          created_at: new Date().toISOString(),
+        },
+        ...current.revenues,
+      ],
+    };
+  }).catch(handleFleetMutationError);
+  revalidateFleetPages();
+  redirect("/manager?notice=revenue-saved");
+}
+
+export async function deleteRevenueAction(formData: FormData) {
+  await requireAdmin();
+  const revenueId = z.string().min(1).max(100).safeParse(formData.get("revenue_id"));
+  if (!revenueId.success) redirect("/manager?notice=invalid-revenue");
+  await updateFleetData((current) => ({
+    ...current,
+    revenues: current.revenues.filter((revenue) => revenue.id !== revenueId.data),
+  }));
+  revalidateFleetPages();
+  redirect("/manager?notice=revenue-deleted");
 }
 
 export async function deleteAssignmentAction(formData: FormData) {

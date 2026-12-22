@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FleetData } from "@/lib/fleet-types";
 import { signInMobileAdmin } from "./actions";
 import { BrandMark } from "../brand-mark";
@@ -12,6 +12,13 @@ type Props = {
 };
 
 type Screen = "overview" | "vehicles" | "drivers" | "expenses";
+
+type GpsPosition = {
+  device_id: string;
+  latitude: number;
+  longitude: number;
+  timestamp: string;
+};
 
 const referencePlateIds = ["77H25497", "81H08417", "81H07551", "81H05349", "50H05138"];
 
@@ -29,6 +36,26 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
   const [showAssignment, setShowAssignment] = useState(false);
   const [statusFilter, setStatusFilter] = useState("Tất cả");
   const [query, setQuery] = useState("");
+  const [gpsPositions, setGpsPositions] = useState<GpsPosition[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const loadPositions = async () => {
+      try {
+        const response = await fetch("/api/gps/positions", { cache: "no-store" });
+        if (!response.ok) return;
+        const payload = await response.json() as { positions?: GpsPosition[] };
+        if (active) setGpsPositions(payload.positions ?? []);
+      } catch {
+      }
+    };
+    void loadPositions();
+    const timer = window.setInterval(loadPositions, 15_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const activeAssignments = useMemo(
     () => data.assignments.filter((assignment) => assignment.ended_at === null),
@@ -51,6 +78,8 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
         vehicle_type: null,
         status: "unknown" as const,
         odometer_km: null,
+        image_url: null,
+        traccar_unique_id: null,
       },
   );
 
@@ -109,6 +138,9 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
           <div className="mobile-vehicle-cards">
             {filteredVehicles.map((vehicle) => {
               const assignment = assignmentByVehicle.get(vehicle.id);
+              const livePosition = gpsPositions.find(
+                (position) => position.device_id === vehicle.traccar_unique_id,
+              );
               const status =
                 vehicle.status === "maintenance"
                   ? "Bảo dưỡng"
@@ -123,6 +155,33 @@ export function MobileApp({ data, isAdmin, adminError }: Props) {
                   </div>
                   <div className="mobile-card-line"><span aria-hidden="true">♙</span><span>{assignment?.driver_name || "Chưa cập nhật tài xế"}</span></div>
                   <div className="mobile-card-line"><span aria-hidden="true">⌖</span><span>{assignment?.note || "Chưa có công việc"}</span></div>
+                  <div className="mobile-route-line">
+                    <span>{assignment?.route_origin || "Chưa có điểm xuất phát"}</span>
+                    <b aria-hidden="true">→</b>
+                    <span>{assignment?.route_destination || "Chưa có điểm đến"}</span>
+                  </div>
+                  {assignment?.route_origin && assignment.route_destination ? (
+                    <a
+                      className="mobile-map-link"
+                      href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(assignment.route_origin)}&destination=${encodeURIComponent(assignment.route_destination)}&travelmode=driving`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Xem tuyến trên Google Maps
+                    </a>
+                  ) : null}
+                  {livePosition ? (
+                    <a
+                      className="mobile-map-link"
+                      href={`https://www.google.com/maps?q=${livePosition.latitude},${livePosition.longitude}&z=16`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Vị trí hiện tại trên Google Maps
+                    </a>
+                  ) : (
+                    <span className="mobile-map-status">Chưa nhận được vị trí GPS</span>
+                  )}
                 </article>
               );
             })}
