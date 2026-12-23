@@ -80,6 +80,11 @@ async function ManagerDashboard({
     .reduce((total, revenue) => total + Math.round(revenue.amount_vnd * revenue.tax_rate_percent / 100), 0);
   const profitBeforeTax = totalMonthRevenues - totalMonthExpenses;
   const profitAfterTax = profitBeforeTax - totalMonthTaxes;
+  const maintenanceCount = data.vehicles.filter(
+    (vehicle) => vehicle.status === "maintenance",
+  ).length;
+  const readyCount = data.drivers.filter((driver) => driver.status === "active").length;
+  const onTripCount = activeAssignments.length;
   const params = await searchParams;
 
   return (
@@ -91,6 +96,76 @@ async function ManagerDashboard({
         aside={<span className="date-stamp">{formatDate(today)}</span>}
       />
       <Notice message={params.notice} />
+
+      <section className="operations-command" aria-label="Trung tâm điều hành">
+        <div className="operations-command-heading">
+          <div>
+            <p className="section-eyebrow">TRUNG TÂM ĐIỀU HÀNH</p>
+            <h2>Tình trạng hoạt động hôm nay</h2>
+          </div>
+          <span className="operations-live"><i aria-hidden="true" />Dữ liệu hệ thống</span>
+        </div>
+        <div className="operations-kpi-grid">
+          <article>
+            <span>Đội xe</span>
+            <strong>{data.vehicles.length}</strong>
+            <small>{maintenanceCount} xe bảo dưỡng</small>
+          </article>
+          <article>
+            <span>Tài xế sẵn sàng</span>
+            <strong>{readyCount}</strong>
+            <small>{activeDriverCount} đang hoạt động</small>
+          </article>
+          <article>
+            <span>Đang điều xe</span>
+            <strong>{onTripCount}</strong>
+            <small>{data.vehicles.length - onTripCount} xe chưa giao</small>
+          </article>
+          <article>
+            <span>Doanh thu tháng</span>
+            <strong>{formatVnd(totalMonthRevenues)}</strong>
+            <small>Trước thuế</small>
+          </article>
+        </div>
+        <div className="operations-workgrid">
+          <div className="operations-table">
+            <div className="operations-table-heading">
+              <strong>Hoạt động phương tiện</strong>
+              <span>{data.vehicles.length} xe</span>
+            </div>
+            {data.vehicles.length ? (
+              <div className="operations-table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Phương tiện</th><th>Tài xế</th><th>Trạng thái</th><th>Tuyến</th></tr>
+                  </thead>
+                  <tbody>
+                    {data.vehicles.slice(0, 8).map((vehicle) => {
+                      const assignment = activeDriverByVehicle.get(vehicle.id);
+                      return (
+                        <tr key={vehicle.id}>
+                          <td><strong>{vehicle.plate}</strong></td>
+                          <td>{assignment?.driver_name ?? "Chưa phân công"}</td>
+                          <td><span className={`operations-status status-${vehicle.status}`}>{vehicleStatusLabels[vehicle.status]}</span></td>
+                          <td>{assignment?.route_origin && assignment.route_destination ? `${assignment.route_origin} → ${assignment.route_destination}` : "Chưa cập nhật"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState title="Chưa có phương tiện" description="Thêm phương tiện để bắt đầu điều hành." />
+            )}
+          </div>
+          <aside className="operations-alerts">
+            <strong>Cần xử lý</strong>
+            <div><span>{maintenanceCount}</span><p>Xe đang bảo dưỡng</p></div>
+            <div><span>{data.vehicles.length - onTripCount}</span><p>Xe chưa được giao</p></div>
+            <div><span>{data.drivers.filter((driver) => driver.status === "inactive").length}</span><p>Tài xế đã nghỉ</p></div>
+          </aside>
+        </div>
+      </section>
 
       <RevealSection className="metric-grid" id="overview" aria-label="Tổng quan">
         <article className="metric-card metric-primary">
