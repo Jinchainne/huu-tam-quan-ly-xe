@@ -252,7 +252,7 @@ async function ManagerDashboard({
                             <option key={driver.id} value={driver.id}>{driver.name}</option>
                           ))}
                       </select>
-                      <label>
+                      <label className="assignment-scheduled">
                         Ngày phân công
                         <input
                           name="scheduled_date"
@@ -260,15 +260,15 @@ async function ManagerDashboard({
                           defaultValue={assignment?.scheduled_date ?? today}
                         />
                       </label>
-                      <label>
+                      <label className="assignment-origin">
                         Điểm xuất phát
                         <input name="route_origin" maxLength={300} defaultValue={assignment?.route_origin ?? ""} />
                       </label>
-                      <label>
+                      <label className="assignment-destination">
                         Điểm đến
                         <input name="route_destination" maxLength={300} defaultValue={assignment?.route_destination ?? ""} />
                       </label>
-                      <label>
+                      <label className="assignment-work">
                         Công việc / lịch trình
                         <input
                           name="note"

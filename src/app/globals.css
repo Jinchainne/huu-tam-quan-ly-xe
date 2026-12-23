@@ -607,12 +607,72 @@ select:focus-visible {
 
 .vehicle-row {
   display: grid;
-  grid-template-columns: minmax(160px, 1.1fr) minmax(115px, 0.75fr) auto minmax(190px, 1.2fr);
+  grid-template-columns: minmax(180px, 1fr) minmax(150px, 0.7fr) auto;
   align-items: center;
   gap: 14px;
   min-height: 76px;
   padding: 12px 0;
   border-top: 1px solid #edf0ed;
+}
+
+.vehicle-row > .assignment-form,
+.vehicle-row > .image-upload-form,
+.vehicle-row > .record-actions,
+.vehicle-row > form:not(.assignment-form):not(.image-upload-form) {
+  grid-column: 1 / -1;
+}
+
+.vehicle-row > .assignment-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  width: 100%;
+}
+
+.vehicle-row > .assignment-form select {
+  grid-column: 1;
+  width: 100%;
+}
+
+.vehicle-row > .assignment-form label {
+  min-width: 0;
+}
+
+.vehicle-row > .assignment-form .assignment-scheduled {
+  grid-column: 2;
+}
+
+.vehicle-row > .assignment-form .assignment-origin {
+  grid-column: 3;
+}
+
+.vehicle-row > .assignment-form .assignment-destination {
+  grid-column: 4;
+}
+
+.vehicle-row > .assignment-form .assignment-work {
+  grid-column: 1 / 4;
+}
+
+.vehicle-row > .assignment-form > .button {
+  grid-column: 4;
+  width: 100%;
+}
+
+.vehicle-row > .record-actions {
+  max-width: none;
+  width: 100%;
+}
+
+.vehicle-row > .image-upload-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.vehicle-row > .image-upload-form input {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .vehicle-identity {
