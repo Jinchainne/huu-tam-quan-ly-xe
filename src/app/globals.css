@@ -2516,6 +2516,42 @@ select:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .app-main .accounting-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-main .accounting-summary article {
+    min-width: 0;
+  }
+
+  .app-main .accounting-summary article:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .app-main .accounting-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .app-main .accounting-form label {
+    min-width: 0;
+  }
+
+  .app-main .accounting-form input,
+  .app-main .accounting-form select,
+  .app-main .accounting-form button {
+    width: 100%;
+  }
+
+  .app-main .accounting-panel .table-scroll {
+    overflow-x: auto;
+  }
+
+  .app-main .accounting-panel .data-table {
+    min-width: 720px;
+  }
+
   body {
     background: #f3f6fb;
   }
