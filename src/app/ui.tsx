@@ -110,6 +110,8 @@ export function Notice({ message }: { message?: string }) {
     "vehicle-not-found",
     "driver-not-found",
     "driver-already-assigned",
+    "invalid-image",
+    "image-upload-failed",
   ]);
   const labels: Record<string, string> = {
     "invalid-vehicle": "Thông tin xe chưa hợp lệ. Vui lòng kiểm tra lại.",
@@ -128,6 +130,9 @@ export function Notice({ message }: { message?: string }) {
       "Tài xế đang được giao xe khác. Hãy kết thúc lượt bàn giao hiện tại trước.",
     "data-conflict": "Dữ liệu vừa thay đổi ở phiên khác. Hãy tải lại trang rồi thử lại.",
     "vehicle-not-found": "Không tìm thấy phương tiện cần cập nhật.",
+    "invalid-image": "Ảnh chưa hợp lệ. Chọn JPEG, PNG hoặc WebP dưới 5 MB.",
+    "image-upload-failed":
+      "Không thể tải ảnh lên Vercel Blob. Kiểm tra token Blob/public store rồi thử lại.",
   };
   const text = labels[message];
   if (!text) return null;

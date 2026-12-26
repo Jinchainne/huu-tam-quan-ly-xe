@@ -53,11 +53,16 @@ async function uploadAdminImage(file: File, folder: "vehicles" | "drivers", id: 
   if (file.size > 5 * 1024 * 1024) redirect("/manager?notice=invalid-image");
   const extension =
     file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const result = await put(`fleet/${folder}/${id}-${randomUUID()}.${extension}`, file, {
-    access: "public",
-    addRandomSuffix: false,
-  });
-  return result.url;
+  try {
+    const result = await put(`fleet/${folder}/${id}-${randomUUID()}.${extension}`, file, {
+      access: "public",
+      addRandomSuffix: false,
+    });
+    return result.url;
+  } catch (error) {
+    console.error("Vercel Blob image upload failed", error);
+    redirect("/manager?notice=image-upload-failed");
+  }
 }
 
 export async function uploadVehicleImageAction(formData: FormData) {
